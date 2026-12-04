@@ -713,7 +713,7 @@
         </div>
         <div style="text-align:center; margin-top:25px;">
             <button class="btn-slate" onclick="switchRole()"><i class="fas fa-user-shield"></i> Switch Role (Admin / User)</button>
-            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 24-Nov-c</div>
+            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 04-Dec-a</div>
         </div>
     </div>
 
@@ -1095,6 +1095,7 @@
             <button class="btn-slate" onclick="stkReload()" title="Load the latest sheets again"><i class="fas fa-sync-alt"></i> Refresh</button>
             <button class="btn-slate" onclick="stkExcel()"><i class="fas fa-file-excel"></i> Export Excel</button>
             <button class="btn-slate" onclick="stkWord()" title="Monthly Fabric Belt MIS report as an editable Word file"><i class="fas fa-file-word"></i> MIS Report (Word)</button>
+            <button class="btn-slate" onclick="stkNextFyExcel(this)" title="Next financial year belt requirement (replacement + safety stock), UMC / department / belt wise - always from the latest data"><i class="fas fa-calendar-plus"></i> Next FY Requirement (Excel)</button>
             <button class="btn-slate" onclick="toggleTheme()" title="Switch light / dark theme"><i class="fas fa-moon js-theme-ico"></i> Theme</button>
         </div>
         <div id="stkTabs" style="margin-bottom:6px"></div>
@@ -3654,14 +3655,15 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             .catch(() => []);
     }
 
-    window.openSbcApp = function () {
+    window.openSbcApp = function (bg) {   // bg = true: load the SBC data in the background only (used by the Stock app's next-FY Excel)
         if (typeof currentRole === 'undefined' || currentRole !== 'admin') return;
-        el('landingPage').style.display = 'none'; el('sbcScreen').style.display = 'block'; window.scrollTo(0, 0); el('sbcScreen').scrollTop = 0;
+        if (bg !== true) { el('landingPage').style.display = 'none'; el('sbcScreen').style.display = 'block'; window.scrollTo(0, 0); el('sbcScreen').scrollTop = 0; }
         el('sbcLoading').style.display = 'block'; el('sbcLoading').innerText = 'Loading data...';
         Promise.all([get('./sbc.csv'), get('./abp_master.csv'), get('./data.csv'), get('./abn.csv'), get('./daily.csv'), get('./abp_overrides.csv'), get('./umc.csv'), get('./cost_actual.csv'), get('./sbc_monthly.csv')]).then(([sbc, abp, thk, abn, dly, ovr, umc, act, smo]) => {
             // actual cost of the belts already consumed (cost sheet, Apr-Sep FY'27, given by the user): per conveyor metres + Rs
             S.act = {}; act.forEach(r => { const c = key(r.Conveyor), m = num(r.Metres), v = num(String(r.Cost || '').replace(/,/g, '')); if (!c || !(m > 0)) return; const o = S.act[c] = S.act[c] || { m: 0, c: 0 }; o.m += m; o.c += v; });
             // UMC rate list: cost per metre of each conveyor's belt
+            S.umcCode = {}; umc.forEach(r => { const c = key(r.Conveyor), u = String(r.UMC || '').trim(); if (c && u && !/^#/.test(u) && !S.umcCode[c]) S.umcCode[c] = u; });
             S.umc = {}; umc.forEach(r => { const c = key(r.Conveyor), v = num(String(r.CostPerMtr || '').replace(/,/g, '')); if (c && v > 0 && !S.umc[c]) S.umc[c] = v; });
             // fixed classification from the ABP modification sheet (conveyor + type) - e.g. its unplanned list always stays unplanned
             S.ovr = {}; ovr.forEach(r => { const c = key(r.Conveyor); if (!c) return; const k = c + '|' + (/piece/i.test(r.Type || '') ? 'P' : 'R'); const o = S.ovr[k] = S.ovr[k] || { P: 0, U: 0 }; o[/^unplan/i.test(String(r.Class || '').trim()) ? 'U' : 'P'] += num(r.Mtrs); });
@@ -3744,7 +3746,18 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             sel.innerHTML = arr.map(f => `<option value="${f}">FY'${f}</option>`).join(''); sel.value = cur && arr.includes(+cur) ? cur : (arr.includes(27) ? 27 : arr[0]);
             const dsel = el('sbcDeptExp'); dsel.innerHTML = '<option value="">Dept report PDF...</option>' + DEPTS.map(d => `<option>${d[0]}</option>`).join('');
             addPending();
-            el('sbcLoading').style.display = 'none'; S.loaded = true; window.sbcRender();
+            el('sbcLoading').style.display = 'none'; S.loaded = true; S.bgLoading = false; window.sbcRender();
+            (S.waiters || []).splice(0).forEach(f => f());
+        });
+    };
+    // SBC data + model for other apps (Stock app next-FY requirement Excel): loads the SBC data in the background if needed
+    window.sbcData = function () {
+        const give = () => ({ S, M: model(fyOf(new Date())), fy: fyOf(new Date()) });
+        if (S.loaded) return Promise.resolve(give());
+        return new Promise((ok, bad) => {
+            (S.waiters = S.waiters || []).push(() => ok(give()));
+            if (!S.bgLoading) { S.bgLoading = true; window.openSbcApp(true); }
+            setTimeout(() => bad(new Error('SBC data did not load')), 90000);
         });
     };
     window.closeSbcApp = function () { el('sbcScreen').style.display = 'none'; el('landingPage').style.display = 'flex'; };
@@ -4397,7 +4410,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
       let st = get('/xl/styles.xml'); const cnt = (tag) => +((st.match(new RegExp(`<${tag} count="(\\d+)"`)) || [0, 0])[1]);
       const fonts = [], fills = [], fmts = [], xfs = [], sig = {};
       const nF0 = cnt('fonts'), nL0 = cnt('fills'), nX0 = cnt('cellXfs');
-      const fontId = f => { if (!f) return 0; const x = { b: '<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/></font>', bw: '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>', t: '<font><b/><sz val="14"/><color rgb="FF1F3864"/><name val="Calibri"/><family val="2"/></font>' }[f]; let i = fonts.indexOf(x); if (i < 0) { fonts.push(x); i = fonts.length - 1; } return nF0 + i; };
+      const fontId = f => { if (!f) return 0; const x = { b: '<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/></font>', bw: '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>', t: '<font><b/><sz val="14"/><color rgb="FF1F3864"/><name val="Calibri"/><family val="2"/></font>', blue: '<font><sz val="11"/><color rgb="FF0000FF"/><name val="Calibri"/><family val="2"/></font>', bblue: '<font><b/><sz val="11"/><color rgb="FF0000FF"/><name val="Calibri"/><family val="2"/></font>', i: '<font><i/><sz val="9"/><color theme="1"/><name val="Calibri"/><family val="2"/></font>' }[f]; let i = fonts.indexOf(x); if (i < 0) { fonts.push(x); i = fonts.length - 1; } return nF0 + i; };
       const fillId = c => { if (!c) return 0; const x = `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`; let i = fills.indexOf(x); if (i < 0) { fills.push(x); i = fills.length - 1; } return nL0 + i; };
       const fmtId = f => { if (!f) return 0; let i = fmts.indexOf(f); if (i < 0) { fmts.push(f); i = fmts.length - 1; } return 200 + i; };
       const xf = s => { const k = JSON.stringify(s); if (sig[k] != null) return sig[k]; const b = s.fill || s.border ? 1 : 0;
@@ -4415,6 +4428,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
       put('/xl/styles.xml', st);
       return XLSX.CFB.write(cfb, { type: 'array', fileType: 'zip' });
     }
+    window.sbcXlsxStyles = xlsxStyles;   // used by the Stock app's next-FY requirement Excel
     window.sbcExcel = function (mode) {
         if (!S.loaded) return;
         const msg = el('sbcLoading'); if (msg) { msg.style.display = 'block'; msg.innerText = 'Preparing Excel file...'; }
@@ -5534,6 +5548,165 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
                 [[a.right - 8, a.top + 16, 'right', '#22a06b', 'Safe now & later: ' + q(P, P)], [a.left + 8, a.top + 16, 'left', '#b45309', 'Short now, covered later: ' + q(N, P)], [a.left + 8, a.bottom - 8, 'left', '#e5484d', 'Short now & later: ' + q(N, N)], [a.right - 8, a.bottom - 8, 'right', '#e5484d', 'Safe now, short later: ' + q(P, N)]]
                     .forEach(([x, y, al, c, t]) => { g.textAlign = al; g.fillStyle = c; g.fillText(t, x, y); }); g.restore(); } }] });
     }
+    // ---------------- next-FY belt requirement Excel (04-Dec-2026) ----------------
+    // Replacement next FY = FY-now ABP belts pushed to next FY + unplanned belts pushed (CBM by 31-Mar) + belts whose next CBM falls in next FY.
+    // Requirement = replacement + safety stock. Net to procure = requirement - (total stock today - this FY's remaining plan).
+    // Fabric only (steel cord, bucket and Not Existing belts left out). Safety stock shared between departments by installed belt length.
+    window.stkNextFyExcel = function (btn) {
+        if (!K.loaded) return;
+        const old = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing...'; }
+        const done = () => { if (btn) { btn.disabled = false; btn.innerHTML = old; } };
+        Promise.all([loadXlsx(), window.sbcData ? window.sbcData() : Promise.reject(new Error('SBC app not found'))])
+            .then(([, D]) => buildNextFy(D)).then(done)
+            .catch(e => { done(); alert('Could not make the Excel file: ' + (e && e.message ? e.message : 'check the internet connection and try again.')); });
+    };
+    function buildNextFy(D) {
+        const { S, M } = D, nf = D.fy + 1, F0 = new Date(2000 + nf - 1, 3, 1), F1 = new Date(2000 + nf, 2, 31, 23, 59);
+        const FYN = "FY'" + nf, pFY = "FY'" + D.fy, yy = n => String(n).padStart(2, '0');
+        const MON = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'].map((m, i) => m + '-' + yy(i < 9 ? nf - 1 : nf));
+        const T = S.thk, stock = {}; K.stock.forEach(x => { if (!/^#/.test(x.umc)) stock[x.umc] = x; });
+        const umcOf = c => { let v = K.convUmc[c] || ''; if (!v || /^#/.test(v)) v = (S.umcCode || {})[c] || ''; return /^#/.test(v) ? '' : v; };
+        const rateOf = c => S.umc[c] || (stock[umcOf(c)] || {}).rate || 0;
+        const isSteel = c => M.isSteel(c) || /^5533/.test(umcOf(c)) || /steel/i.test((T[c] || {}).grade || '');
+        const notEx = c => (K.thk[c] || {}).notEx || /not\s*exist/i.test((T[c] || {}).grade || '');
+        const mIdx = n => !n || n < F0 ? 0 : (n.getMonth() + 9) % 12;
+        const nextOf = (c, a) => (T[c] && T[c].nextCbm) || (a && M.nextOf ? M.nextOf(a) : null) || null;
+        const PR = { MANUAL: 'Field decision', EDGE: 'Edge wear only', WEAR: 'High wear - watch', LONG: 'Long B/C belt', JANMAR: 'CBM in Jan-Mar', CBM: 'CBM after 31-Mar' };
+        const SRC = [`Pushed from ${pFY} - planned (ABP)`, `Pushed from ${pFY} - unplanned (CBM by 31-Mar)`, `CBM due in ${FYN} (thickness sheet)`];
+        const rows = [], seen = new Set(); let nSteel = 0, mSteel = 0;
+        const addRow = o => { if (isSteel(o.conv)) { nSteel++; mSteel += o.m; seen.add(o.conv); return; } rows.push(o); seen.add(o.conv); };
+        M.fcP.filter(a => M.pushPl.includes(a)).forEach(a => { const n = nextOf(a.conv, a); addRow({ conv: a.conv, dept: a.dept, src: SRC[0], why: PR[a.push] || a.push || '', m: M.planM(a), next: n, mi: mIdx(n), note: a.note || '' }); });
+        M.fcU.forEach(a => { if (seen.has(a.conv)) return; const n = nextOf(a.conv, a); addRow({ conv: a.conv, dept: a.dept, src: SRC[1], why: `Not in ${pFY} ABP`, m: a.len, next: n, mi: mIdx(n), note: a.note || a.fcNote || '' }); });
+        const planNow = new Set(M.fcP.filter(a => !M.pushPl.includes(a)).map(a => a.conv)), oldT = new Set(M.thkOld || []);
+        let nNotEx = 0;
+        Object.keys(T).forEach(c => { const t = T[c], n = t.nextCbm; if (!n || n < F0 || n > F1 || seen.has(c)) return;
+            if (notEx(c)) { nNotEx++; return; } if (M.isBucket(c) || planNow.has(c) || oldT.has(c) || !(t.len > 0)) return;
+            addRow({ conv: c, dept: t.dept || '-', src: SRC[2], why: '', m: t.len, next: n, mi: mIdx(n), note: (M.repMap || {})[c] ? `Replaced in ${pFY} - new belt due again` : '' }); });
+        rows.forEach(r => { const t = T[r.conv] || {}; r.dept = r.dept || t.dept || '-'; r.last = t.lastRep || null; r.cat = t.cat || ''; r.tg = t.grade || ''; r.umc = umcOf(r.conv); r.rate = rateOf(r.conv); });
+        rows.sort((a, b) => a.dept.localeCompare(b.dept) || a.mi - b.mi || a.conv.localeCompare(b.conv));
+        const planU = {}; M.fcP.filter(a => !M.pushPl.includes(a)).forEach(a => { const u = umcOf(a.conv); planU[u] = (planU[u] || 0) + M.planM(a); });
+        const INST = {}; Object.keys(T).forEach(c => { const t = T[c]; if (!(t.len > 0) || isSteel(c) || M.isBucket(c) || notEx(c)) return; const u = umcOf(c); if (!u) return; const o = INST[u] = INST[u] || {}; const d = t.dept || '-'; o[d] = (o[d] || 0) + t.len; });
+        const depts = Array.from(new Set(rows.map(r => r.dept).concat(Object.keys(stock).flatMap(u => Object.keys(INST[u] || {}))))).sort();
+        const umcs = Array.from(new Set(rows.map(r => r.umc || 'Not mapped').concat(Object.keys(stock)))).sort();
+        // ---------- workbook (SheetJS + the SBC app's style patch) ----------
+        const X = window.XLSX, NAMES = ['Summary', 'UMC wise', 'Department wise', 'Belt wise'], SH = {}, STY = {}, MAX = {};
+        NAMES.forEach((n, i) => { SH[n] = {}; STY[i + 1] = {}; MAX[n] = { r: 1, c: 1 }; });
+        const L = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+        const fill = c => c, M0 = '#,##0;(#,##0);"-"', CR = '0.00;(0.00);"-"', DT = 'dd-mmm-yy';
+        const FL = { tot: 'DCE6F1', req: 'FFF2CC', zero: 'FDE7E7', [SRC[0]]: 'FDE7E7', [SRC[1]]: 'FFF4E0', [SRC[2]]: 'EAF4EA' };
+        const put = (ws, r, c, v, o = {}) => { const k = L(c) + r; let cell;
+            if (typeof v === 'string' && v[0] === '=') cell = { t: 'n', f: v.slice(1) };
+            else if (v instanceof Date) cell = { t: 'n', v: xd(v) };
+            else if (typeof v === 'number' && isFinite(v)) cell = { t: 'n', v };
+            else if (v == null || v === '') cell = { t: 'z' };
+            else cell = { t: 's', v: String(v) };
+            SH[ws][k] = cell; MAX[ws].r = Math.max(MAX[ws].r, r); MAX[ws].c = Math.max(MAX[ws].c, c);
+            const st = {}; if (!o.nob) st.border = 1; if (o.fill) st.fill = o.fill; if (o.fmt) st.fmt = o.fmt; if (o.wrap) st.wrap = 1;
+            const f = o.font || (o.white ? 'bw' : o.blue ? (o.b ? 'bblue' : 'blue') : o.i ? 'i' : o.b ? 'b' : ''); if (f) st.font = f;
+            if (Object.keys(st).length) STY[NAMES.indexOf(ws) + 1][k] = st; };
+        const head = (ws, r, hs, w, color) => { hs.forEach((h, i) => put(ws, r, i + 1, h, { white: true, wrap: 1, fill: color ? color(i) : '1F3A5F' }));
+            SH[ws]['!rows'] = SH[ws]['!rows'] || []; SH[ws]['!rows'][r - 1] = { hpt: 48 }; if (w) SH[ws]['!cols'] = w.map(x => ({ wch: x })); };
+        const title = (ws, t, sub) => { put(ws, 1, 1, t, { font: 't', nob: 1 }); if (sub) put(ws, 2, 1, sub, { font: 'i', nob: 1 }); };
+        const view = () => {};
+        const wsS = 'Summary', wsU = 'UMC wise', wsD = 'Department wise', wsB = 'Belt wise';
+        // Belt wise
+        title(wsB, `${FYN} belt requirement - belt wise (Apr-${yy(nf - 1)} to Mar-${yy(nf)}), fabric belts`, `Belts pushed from ${pFY} (planned ABP + unplanned with CBM by 31-Mar) + belts whose next CBM (thickness sheet) falls in ${FYN}. Full belt length. Pushed belts already due are put in April.`);
+        head(wsB, 4, ['Department', 'Conveyor', 'UMC (New QAP)', 'Specification', 'Grade', 'Belt category', 'Source', `Push reason (${pFY})`, 'Last replacement', 'Next CBM'].concat(MON).concat([`${FYN} total (m)`, 'Rate (Rs/m)', `${FYN} cost (Rs)`, 'Remarks']),
+            [11, 13, 14, 40, 10, 9, 32, 18, 12, 11].concat(MON.map(() => 9)).concat([11, 11, 14, 38]));
+        const r0 = 5; rows.forEach((b, i) => { const r = r0 + i, st = stock[b.umc] || {};
+            [b.dept, b.conv, b.umc || 'Not mapped', st.spec || '', st.grade || b.tg, b.cat, b.src, b.why].forEach((v, j) => put(wsB, r, j + 1, v, j === 6 ? { fill: FL[b.src] } : {}));
+            put(wsB, r, 9, b.last || null, { fmt: DT }); put(wsB, r, 10, b.next || null, { fmt: DT });
+            for (let k = 0; k < 12; k++) put(wsB, r, 11 + k, k === b.mi ? b.m : null, { fmt: M0 });
+            put(wsB, r, 23, `=SUM(K${r}:V${r})`, { fmt: M0, b: true }); put(wsB, r, 24, Math.round(b.rate * 100) / 100 || null, { fmt: M0, blue: true }); put(wsB, r, 25, `=W${r}*X${r}`, { fmt: M0, b: true }); put(wsB, r, 26, b.note); });
+        const rL = r0 + rows.length - 1, rT = rL + 1;
+        for (let j = 1; j <= 26; j++) put(wsB, rT, j, j === 1 ? 'Total' : ((j >= 11 && j <= 23) || j === 25 ? `=SUM(${L(j)}${r0}:${L(j)}${rL})` : null), { fmt: M0, b: true, fill: FL.tot });
+        SH[wsB]['!autofilter'] = { ref: `A4:Z${rL}` };
+        const BW = "'Belt wise'", rg = c => `${BW}!$${c}$${r0}:$${c}$${rL}`;
+        // UMC wise
+        const N = depts.length, cR = 21, cS = cR + N, cQ = cR + 2 * N, cN = cR + 3 * N, cI = cR + 4 * N, cIT = cR + 5 * N;
+        title(wsU, `${FYN} belt requirement - UMC wise (fabric)`, `${FYN} REQUIREMENT = belts to be replaced in ${FYN} + safety stock. Red UMC = zero stock today. Net to procure = requirement - stock expected on 01-Apr-${yy(nf - 1)} (today's total stock less ${pFY} remaining plan). Department blocks: green replacement, blue safety stock, yellow requirement, red net to procure, grey installed belt length (basis to share safety stock).`);
+        const BLK = ['Replacement', 'Safety stock', 'REQUIREMENT', 'Net to procure', 'Installed'], BC = ['2E7D32', '2F5597', 'B7860B', 'C0392B', '7F7F7F'], BFL = ['EAF4EA', 'E8F0FB', 'FFF2CC', 'FDE7E7', 'F2F2F2'];
+        head(wsU, 4, ['UMC (New QAP)', 'Specification', 'Grade', 'No. of belts', `Pushed from ${pFY} - planned (m)`, `Pushed from ${pFY} - unplanned (m)`, `CBM due in ${FYN} (m)`, `${FYN} replacement (m)`, `${FYN} replacement cost (Rs)`, 'Safety stock required (m)', 'Unit rate (Rs/m)', 'Safety stock cost (Rs)', `${FYN} REQUIREMENT (m) = replacement + safety`, `${FYN} REQUIREMENT cost (Rs)`, 'Requirement (Rs Cr)', 'Total stock today (m)', `${pFY} plan still to use (m)`, `Stock expected on 01-Apr-${yy(nf - 1)} (m)`, `Net to procure for ${FYN} (m)`, 'Net to procure (Rs)']
+            .concat(BLK.flatMap(b => depts.map(d => `${b} - ${d} (m)`))).concat(['Installed total (m)']),
+            [14, 40, 9, 8, 12, 12, 12, 12, 15, 12, 10, 14, 15, 16, 11, 12, 12, 12, 13, 15].concat(Array(5 * N).fill(9.5)).concat([10]), i => i < 20 ? '1F3A5F' : (i >= 5 * N + 20 ? '7F7F7F' : BC[Math.floor((i - 20) / N)]));
+        SH[wsU]['!rows'][3] = { hpt: 62 };
+        umcs.forEach((u, i) => { const r = 5 + i, st = stock[u], zero = st && !(st.total > 0);
+            put(wsU, r, 1, u, { b: true, fill: zero ? FL.zero : undefined }); put(wsU, r, 2, st ? st.spec : (u === 'Not mapped' ? 'Conveyor without UMC' : 'Not in stock sheet')); put(wsU, r, 3, st ? st.grade : '');
+            put(wsU, r, 4, `=COUNTIFS(${rg('C')},A${r},${rg('W')},">0")`, { fmt: '0;-0;"-"', al: 'center' });
+            SRC.forEach((s, k) => put(wsU, r, 5 + k, `=SUMIFS(${rg('W')},${rg('C')},$A${r},${rg('G')},"${s}")`, { fmt: M0 }));
+            put(wsU, r, 8, `=SUMIFS(${rg('W')},${rg('C')},$A${r})`, { fmt: M0 }); put(wsU, r, 9, `=SUMIFS(${rg('Y')},${rg('C')},$A${r})`, { fmt: M0 });
+            put(wsU, r, 10, st ? st.safety : null, { fmt: M0, blue: true }); put(wsU, r, 11, st && st.rate ? st.rate : null, { fmt: M0, blue: true }); put(wsU, r, 12, `=J${r}*K${r}`, { fmt: M0 });
+            put(wsU, r, 13, `=H${r}+J${r}`, { fmt: M0, b: true, fill: FL.req }); put(wsU, r, 14, `=I${r}+L${r}`, { fmt: M0, b: true, fill: FL.req }); put(wsU, r, 15, `=N${r}/10000000`, { fmt: CR, fill: FL.req });
+            put(wsU, r, 16, st ? Math.round(st.total) : null, { fmt: M0, blue: true, b: zero, fill: zero ? FL.zero : undefined }); put(wsU, r, 17, planU[u] || null, { fmt: M0, blue: true });
+            put(wsU, r, 18, `=IF(P${r}="","",MAX(0,P${r}-Q${r}))`, { fmt: M0 }); put(wsU, r, 19, `=IF(P${r}="","",MAX(0,M${r}-R${r}))`, { fmt: M0, b: true }); put(wsU, r, 20, `=IF(S${r}="","",S${r}*K${r})`, { fmt: M0 });
+            depts.forEach((d, k) => { const [Rc, Sc, Qc, , Ic] = [cR, cS, cQ, cN, cI].map(c => L(c + k));
+                put(wsU, r, cR + k, `=SUMIFS(${rg('W')},${rg('C')},$A${r},${rg('A')},"${d}")`, { fmt: M0, fill: BFL[0] });
+                put(wsU, r, cS + k, `=IF($J${r}="",0,IF($${L(cIT)}${r}>0,$J${r}*${Ic}${r}/$${L(cIT)}${r},IF($H${r}>0,$J${r}*${Rc}${r}/$H${r},0)))`, { fmt: M0, fill: BFL[1] });
+                put(wsU, r, cQ + k, `=${Rc}${r}+${Sc}${r}`, { fmt: M0, b: true, fill: BFL[2] });
+                put(wsU, r, cN + k, `=IF(OR($S${r}="",$M${r}=0),0,$S${r}*${Qc}${r}/$M${r})`, { fmt: M0, fill: BFL[3] });
+                put(wsU, r, cI + k, (INST[u] || {})[d] || null, { fmt: M0, blue: true, fill: BFL[4] }); });
+            put(wsU, r, cIT, `=SUM(${L(cI)}${r}:${L(cI + N - 1)}${r})`, { fmt: M0, fill: BFL[4] }); });
+        const uL = 4 + umcs.length, uT = uL + 1;
+        for (let j = 1; j <= cIT; j++) put(wsU, uT, j, j === 1 ? 'Total' : (j >= 4 && j !== 11 ? `=SUM(${L(j)}5:${L(j)}${uL})` : null), { fmt: j === 15 ? CR : M0, b: true, fill: FL.tot });
+        put(wsU, uT + 1, 1, 'Check vs Belt wise (should be 0)', { i: true }); put(wsU, uT + 1, 8, `=H${uT}-${BW}!W${rT}`, { fmt: M0, i: true });
+        put(wsU, uT + 2, 1, 'Unshared safety stock (should be 0)', { i: true }); put(wsU, uT + 2, 10, `=J${uT}-SUM(${L(cS)}${uT}:${L(cS + N - 1)}${uT})`, { fmt: M0, i: true });
+        SH[wsU]['!autofilter'] = { ref: `A4:${L(cIT)}${uL}` };
+        const UW = "'UMC wise'", ur = c => `${UW}!$${c}$5:$${c}$${uL}`;
+        // Department wise
+        title(wsD, `${FYN} belt requirement - department wise (fabric)`, 'Replacement = belts of that department due next FY. Safety stock and net to procure of each UMC are shared between departments by installed belt length (UMC wise tab).');
+        head(wsD, 3, ['Department', 'No. of belts', `Pushed from ${pFY} - planned (m)`, `Pushed from ${pFY} - unplanned (m)`, `CBM due in ${FYN} (m)`, `${FYN} replacement (m)`, `${FYN} replacement cost (Rs)`, 'Safety stock share (m)', 'Safety stock cost (Rs)', `${FYN} REQUIREMENT (m)`, `${FYN} REQUIREMENT cost (Rs)`, 'Requirement (Rs Cr)', 'Net to procure (m)', 'Net to procure (Rs)', 'Net to procure (Rs Cr)', 'Share of requirement'],
+            [13, 9, 13, 13, 13, 13, 15, 13, 15, 14, 16, 11, 13, 15, 11, 11]);
+        const dL = 3 + N, dT = dL + 1;
+        depts.forEach((d, i) => { const r = 4 + i; put(wsD, r, 1, d, { b: true }); put(wsD, r, 2, `=COUNTIFS(${rg('A')},A${r},${rg('W')},">0")`, { fmt: '0', al: 'center' });
+            SRC.forEach((s, k) => put(wsD, r, 3 + k, `=SUMIFS(${rg('W')},${rg('A')},$A${r},${rg('G')},"${s}")`, { fmt: M0 }));
+            put(wsD, r, 6, `=SUMIFS(${rg('W')},${rg('A')},$A${r})`, { fmt: M0 }); put(wsD, r, 7, `=SUMIFS(${rg('Y')},${rg('A')},$A${r})`, { fmt: M0 });
+            put(wsD, r, 8, `=${UW}!${L(cS + i)}${uT}`, { fmt: M0 }); put(wsD, r, 9, `=SUMPRODUCT(${ur(L(cS + i))},${ur('K')})`, { fmt: M0 });
+            put(wsD, r, 10, `=F${r}+H${r}`, { fmt: M0, b: true, fill: FL.req }); put(wsD, r, 11, `=G${r}+I${r}`, { fmt: M0, b: true, fill: FL.req }); put(wsD, r, 12, `=K${r}/10000000`, { fmt: CR, fill: FL.req });
+            put(wsD, r, 13, `=${UW}!${L(cN + i)}${uT}`, { fmt: M0, b: true }); put(wsD, r, 14, `=SUMPRODUCT(${ur(L(cN + i))},${ur('K')})`, { fmt: M0 }); put(wsD, r, 15, `=N${r}/10000000`, { fmt: CR });
+            put(wsD, r, 16, `=IF($J$${dT}=0,0,J${r}/$J$${dT})`, { fmt: '0.0%' }); });
+        for (let j = 1; j <= 16; j++) put(wsD, dT, j, j === 1 ? 'Total' : `=SUM(${L(j)}4:${L(j)}${dL})`, { fmt: j === 16 ? '0.0%' : (j === 12 || j === 15 ? CR : M0), b: true, fill: FL.tot });
+        put(wsD, dT + 1, 1, 'Check vs UMC wise (should be 0)', { i: true }); put(wsD, dT + 1, 10, `=J${dT}-${UW}!M${uT}`, { fmt: M0, i: true }); put(wsD, dT + 1, 13, `=M${dT}-${UW}!S${uT}`, { fmt: M0, i: true });
+        // Summary
+        const t0 = K.h.t0;
+        title(wsS, `${FYN} Belt Requirement - Fabric belts (Apr-${yy(nf - 1)} to Mar-${yy(nf)})`, `Made on ${dstr(t0)} from the dashboard data (thickness sheet next CBM, ${pFY} ABP push list, UMC finder, cost sheet, stock sheet). Download again any time for the latest data.`);
+        head(wsS, 4, ['', 'No. of belts', 'Metres (m)', 'Cost (Rs)', 'Cost (Rs Cr)'], [62, 12, 14, 18, 12]);
+        SRC.forEach((s, i) => { const r = 5 + i; put(wsS, r, 1, s, { fill: FL[s] }); put(wsS, r, 2, `=COUNTIFS(${rg('G')},"${s}",${rg('W')},">0")`, { fmt: '0', al: 'center' });
+            put(wsS, r, 3, `=SUMIFS(${rg('W')},${rg('G')},"${s}")`, { fmt: M0 }); put(wsS, r, 4, `=SUMIFS(${rg('Y')},${rg('G')},"${s}")`, { fmt: M0 }); put(wsS, r, 5, `=D${r}/10000000`, { fmt: CR }); });
+        [[`${FYN} replacement`, '=SUM(B5:B7)', '=SUM(C5:C7)', '=SUM(D5:D7)', { b: true, fill: FL.tot }],
+         ['Safety stock required (all UMCs)', `=COUNTIF(${UW}!J5:J${uL},">0")`, `=${UW}!J${uT}`, `=${UW}!L${uT}`, {}],
+         [`${FYN} REQUIREMENT (replacement + safety stock)`, null, '=C8+C9', '=D8+D9', { b: true, fill: FL.req }],
+         [`Net to procure for ${FYN} (after stock expected on 01-Apr-${yy(nf - 1)})`, `=COUNTIF(${UW}!S5:S${uL},">0")`, `=${UW}!S${uT}`, `=${UW}!T${uT}`, { b: true }]].forEach((v, i) => {
+            const r = 8 + i, o = v[4]; put(wsS, r, 1, v[0], o); put(wsS, r, 2, v[1], Object.assign({ fmt: '0', al: 'center' }, o)); put(wsS, r, 3, v[2], Object.assign({ fmt: M0 }, o)); put(wsS, r, 4, v[3], Object.assign({ fmt: M0 }, o)); put(wsS, r, 5, `=D${r}/10000000`, Object.assign({ fmt: CR }, o)); });
+        put(wsS, 13, 1, 'Total belt length (km) used for SBC'); put(wsS, 13, 2, 170, { fmt: '0', blue: true });
+        put(wsS, 14, 1, `${FYN} SBC if all these belts are replaced (m/km)`); put(wsS, 14, 2, '=C8/B13', { fmt: '0.0', b: true });
+        put(wsS, 15, 1, `${FYN} SBC target (m/km) - fill in when fixed`); put(wsS, 15, 2, null, { fmt: '0', blue: true, fill: 'FFFF00' });
+        put(wsS, 16, 1, 'Metres above (+) / below (-) target'); put(wsS, 16, 2, '=IF(B15="","",C8-B15*B13)', { fmt: M0 });
+        put(wsS, 18, 1, 'Month-wise replacement metres (safety stock not included)', { b: true });
+        put(wsS, 19, 1, 'Month', { white: true, fill: '1F3A5F' }); put(wsS, 20, 1, 'Metres');
+        MON.forEach((m, k) => { put(wsS, 19, 2 + k, m, { white: true, fill: '1F3A5F' }); put(wsS, 20, 2 + k, `=${BW}!${L(11 + k)}${rT}`, { fmt: M0 }); if (k >= 4) SH[wsS]['!cols'][1 + k] = { wch: 10 }; });
+        const notes = [['How to read', ''],
+            ['1. Pushed - planned:', `${pFY} ABP belts pushed to next FY in the SBC app (field decision, edge wear, high wear watch, long B/C, CBM Jan-Mar).`],
+            ['2. Pushed - unplanned:', `Belts not in the ${pFY} ABP whose CBM falls by 31-Mar; the SBC app keeps them out of ${pFY}.`],
+            [`3. CBM due in ${FYN}:`, `Belts whose next CBM in the thickness sheet falls between 01-Apr-${yy(nf - 1)} and 31-Mar-${yy(nf)}, full belt length.`],
+            ['4. Safety stock:', 'Stock sheet column Safety Stock (20% or longest belt), for every UMC incl. zero-stock UMCs. Shared between departments by installed belt length of that UMC.'],
+            ['5. Net to procure:', `Requirement less stock expected on 01-Apr-${yy(nf - 1)} = today's total stock (store + on order) less the ${pFY} plan still to be used. UMCs not in the stock sheet are not netted.`],
+            ['6. Left out:', `Steel cord belts (${nSteel} belts, ${Math.round(mSteel).toLocaleString('en-IN')} m), bucket conveyors, ${nNotEx} Not Existing belts, belts still to be replaced in ${pFY} (their new belt will not be due) and belts whose thickness sheet still shows the old belt.`],
+            ['7. Cost:', 'UMC rate x metres (cost sheet rate of the conveyor, else stock sheet unit rate). Safety stock cost = stock sheet unit rate x safety stock.'],
+            ['8. April:', 'Pushed belts that are already due (CBM passed) are put in April, so April looks high.']];
+        notes.forEach((n, i) => { put(wsS, 23 + i, 1, n[0], { b: true, nob: 1 }); put(wsS, 23 + i, 2, n[1], { nob: 1 }); });
+        const wb = X.utils.book_new();
+        NAMES.forEach(n => { SH[n]['!ref'] = `A1:${L(MAX[n].c)}${MAX[n].r}`; X.utils.book_append_sheet(wb, SH[n], n); });
+        let out = window.sbcXlsxStyles(X, X.write(wb, { type: 'array', bookType: 'xlsx', sheetStubs: true }), STY);
+        // ask Excel to calculate every formula when the file opens
+        const cfb = X.CFB.read(new Uint8Array(out), { type: 'array' }), wf = X.CFB.find(cfb, '/xl/workbook.xml');
+        let wx = new TextDecoder().decode(wf.content);
+        wx = /<calcPr[^>]*\/>/.test(wx) ? wx.replace(/<calcPr[^>]*\/>/, '<calcPr calcId="0" fullCalcOnLoad="1"/>') : wx.replace('</workbook>', '<calcPr calcId="0" fullCalcOnLoad="1"/></workbook>');
+        wf.content = new TextEncoder().encode(wx); out = X.CFB.write(cfb, { type: 'array', fileType: 'zip' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        a.download = `${FYN.replace("'", '')}_Belt_Requirement_${String(t0.getDate()).padStart(2, '0')}-${String(t0.getMonth() + 1).padStart(2, '0')}-${t0.getFullYear()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }
+
     window.stkSfExcel = function () {
         loadXlsx().then(() => {
             const X = window.XLSX, hs = ['3', '6', '8'];
