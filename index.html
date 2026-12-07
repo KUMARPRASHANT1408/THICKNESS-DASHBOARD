@@ -713,7 +713,7 @@
         </div>
         <div style="text-align:center; margin-top:25px;">
             <button class="btn-slate" onclick="switchRole()"><i class="fas fa-user-shield"></i> Switch Role (Admin / User)</button>
-            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 07-Dec-a</div>
+            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 07-Dec-b</div>
         </div>
     </div>
 
@@ -5068,7 +5068,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         K.availCol = !!C.avail; K.availCostCol = !!C.availCost;
         K.stock = []; K.byUmc = {};
         stock.forEach(r => {
-            const u = key(g(r, C.umc)); if (!u || u === '0') return;
+            const u = key(g(r, C.umc)); if (!u || u === '0' || /^#|REF!|N\/A/i.test(u)) return;   // skip broken Excel rows (#REF!, #N/A)
             const o = {
                 umc: u, spec: clean(g(r, C.spec)), grade: gradeOf(g(r, C.grade)), rate: num(g(r, C.rate)),
                 old: blank(g(r, C.old)), oldItem: blank(g(r, C.oldItem)), arcF: blank(g(r, C.arcF)), arcO: blank(g(r, C.arcO)), vmiF: blank(g(r, C.vmiF)), vmiO: blank(g(r, C.vmiO)),
@@ -5106,7 +5106,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             const umc = key(r[U.umc]);
             const o = {
                 conv: c, name: clean(r[U.conv]), dept: t.dept || ndept(r[U.dept]) || '-', sec: blank(r[U.sec]), mat: blank(r[U.mat]), width: blank(r[U.width]), spec: blank(r[U.spec]), old: blank(r[U.old]),
-                umc: umc && umc !== '0' ? umc : '', carcass: blank(r[U.carcass]).toUpperCase(), rating: blank(r[U.rating]), top: blank(r[U.top]), bot: blank(r[U.bot]), thick: blank(r[U.thick]),
+                umc: umc && umc !== '0' && !/^#|REF!|N\/A/i.test(umc) ? umc : '', carcass: blank(r[U.carcass]).toUpperCase(), rating: blank(r[U.rating]), top: blank(r[U.top]), bot: blank(r[U.bot]), thick: blank(r[U.thick]),
                 grade: gradeOf(blank(r[U.grade])), len: t.len || num(r[U.len]), ga: blank(r[U.ga]), rem: blank(r[U.rem]),
                 cbm: t.cbm || null, lastRep: t.lastRep || null, lastThk: t.lastThk || null, minThk: t.minThk || '', inThk: !!K.thk[c], notEx: !!t.notEx
             };
