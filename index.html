@@ -713,7 +713,7 @@
         </div>
         <div style="text-align:center; margin-top:25px;">
             <button class="btn-slate" onclick="switchRole()"><i class="fas fa-user-shield"></i> Switch Role (Admin / User)</button>
-            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 04-Dec-a</div>
+            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 07-Dec-a</div>
         </div>
     </div>
 
@@ -6016,7 +6016,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             const X = window.XLSX, d0 = K.h.t0;
             const ds = d => String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getFullYear()).slice(2);
             const xe = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-            const km = m => (m / 1000).toFixed(2), crs = v => (v / 1e7).toFixed(2);
+            const km = m => Math.round(m / 1000).toLocaleString('en-IN'), crs = v => (v / 1e7).toFixed(2);   // km as whole numbers (07-Dec-2026)
             const BLUE = '5B9BD5', BAN = 'CDD0EE', HDR = 'F7E9A8', LAB = 'FCEFC7', RED = 'FF3B30', ALT = 'F2F2F2';
             // --- xml helpers
             const run = (t, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.i ? '<w:i/>' : ''}${o.c ? `<w:color w:val="${o.c}"/>` : ''}<w:sz w:val="${o.sz || 20}"/><w:szCs w:val="${o.sz || 20}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
