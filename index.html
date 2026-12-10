@@ -721,7 +721,7 @@
         </div>
         <div style="text-align:center; margin-top:25px;">
             <button class="btn-slate" onclick="switchRole()"><i class="fas fa-user-shield"></i> Switch Role (Admin / User)</button>
-            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 10-Dec-a</div>
+            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 10-Dec-b</div>
         </div>
     </div>
 
@@ -6297,6 +6297,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             const grade = String(r.Grade || '').trim().toUpperCase(), t = T[c] || null, dept = String(r.Dept || (t && t.dept) || '-').trim();
             const base = { c, name: String(r.Conveyor).trim(), dept, sec: String(r.Section || '').trim(), cat: r.Category || '', grade };
             if (skip.has(grade)) { excl.push(Object.assign(base, { why: grade ? 'Bucket / no belt grade (' + grade + ')' : 'No belt grade' })); return; }
+            if (!SET.includeSteelCord && (/STEEL/.test(grade) || /^5533/.test(String(r.UMC || '')))) { excl.push(Object.assign(base, { why: 'Steel cord - left out for now (fabric only)' })); return; }
             if (t && /not\s*exist/i.test(t.grade || '')) { excl.push(Object.assign(base, { why: 'Not existing in thickness sheet' })); return; }
             const L = num(r.Length) || (t ? t.len : 0), W = num(r.Width);
             if (!L) { excl.push(Object.assign(base, { why: 'No belt length' })); return; }
@@ -6380,7 +6381,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     function render() {
         if (!A.loaded) return;
         const P = A.P, tabs = [['ov', 'Overview'], ['bp', 'Belt plan'], ['cs', 'Joints & consumables'], ['lc', 'Life check'], ['pa', 'Plan vs actual'], ['as', 'Assumptions']];
-        el('abpTitle').innerHTML = `<i class="fas fa-clipboard-list" style="color:#a78bfa"></i> ABP RTG - ${P.FYN}`;
+        el('abpTitle').innerHTML = `<i class="fas fa-clipboard-list" style="color:#a78bfa"></i> ABP RTG - ${P.FYN}${P.SET.includeSteelCord ? '' : ' (fabric)'}`;
         let h = `<div id="abpTabs" style="margin:0 0 12px">${tabs.map(([k, l]) => `<button class="sbc-chip ${A.tab === k ? 'on' : ''}" onclick="abpTab('${k}')">${l}</button>`).join('')}</div>`;
         h += { ov: ovTab, bp: bpTab, cs: csTab, lc: lcTab, pa: paTab, as: asTab }[A.tab]();
         Object.values(A.charts).forEach(c => { try { c.destroy(); } catch (e) { } }); A.charts = {};
@@ -6438,7 +6439,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     function lcTab() {
         const P = A.P, md = P.SET.mismatchDays, mm = P.rows.filter(r => r.diff !== null && Math.abs(r.diff) > md).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)), rep = P.rows.filter(r => r.times > 1).sort((a, b) => b.times - a.times);
         const noC = P.rows.filter(r => !r.cbm);
-        let h = `<div class="sbc-kpis">${kpi(mm.length, 'CBM and average life more than ' + md + ' days apart', 'check these belts')}${kpi(rep.length, 'Belts changed more than once in ' + P.FYN, '')}${kpi(noC.length, 'Belts with no thickness CBM', 'planned by average life')}${kpi(P.excl.length, 'Belts left out', 'bucket, no grade, not existing')}</div>`;
+        let h = `<div class="sbc-kpis">${kpi(mm.length, 'CBM and average life more than ' + md + ' days apart', 'check these belts')}${kpi(rep.length, 'Belts changed more than once in ' + P.FYN, '')}${kpi(noC.length, 'Belts with no thickness CBM', 'planned by average life')}${kpi(P.excl.length, 'Belts left out', 'steel cord, bucket, no grade, not existing')}</div>`;
         h += panel('<i class="fas fa-scale-unbalanced"></i> Thickness CBM vs average life', tbl(`<thead><tr><th>Conveyor</th><th>Dept</th><th>Grade</th><th>Last change</th><th>Average life</th><th>How life was worked out</th><th>Life due date</th><th>Thickness CBM</th><th>Difference (days)</th></tr></thead>`,
             mm.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.dept)}</td><td>${esc(r.grade)}</td><td>${dstr(r.last)}</td><td>${lifeText(r.lf.days)}</td><td style="text-align:left">${esc(r.lf.how)}</td><td>${dstr(r.lifeNext)}</td><td>${dstr(r.cbm)}</td><td class="${r.diff > 0 ? 'sbc-g' : 'sbc-r'}"><b>${r.diff > 0 ? '+' : ''}${r.diff}</b></td></tr>`).join('')),
             'Only belts with 2 or more recorded changes (a finished life). Positive = thickness says the belt lasts longer than its average life; negative = thickness says it is due earlier. The plan uses the thickness CBM date.');
@@ -6468,6 +6469,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     function asTab() {
         const P = A.P, S = P.SET, used = {}; P.rows.forEach(r => { if (/^\d{4}[A-Z]\d{4}$/.test(r.umc)) (used[r.umc] = used[r.umc] || { n: 0, max: 0, roll: r.roll }), used[r.umc].n++, used[r.umc].max = Math.max(used[r.umc].max, r.L); });
         let h = panel('<i class="fas fa-sliders"></i> How the plan is made', `<ol style="margin:0;padding-left:20px;line-height:1.7;font-size:.85rem">
+            <li>${S.includeSteelCord ? 'Fabric and steel cord belts.' : '<b>Fabric belts only</b> - steel cord and bucket conveyors are left out for now.'}</li>
             <li>Belt list, length, width, grade, UMC and replacement history: Life Tracking Sheet (${P.rows.length + P.excl.length} conveyors, ${P.excl.length} left out).</li>
             <li>First change date in ${P.FYN}: <b>thickness sheet next CBM</b>. If there is no CBM, last change + average life. A belt already due before ${dstr(P.F0)} (overdue or pushed) is put in April. A belt in the ${"FY'" + (P.fy - 1)} plan gets its next change by average life.</li>
             <li>Average life: Life Tracking Sheet logic (1 change: running life; 2 changes: average of last and running life; more: average of lives ended by ply / cord / time / mother / hardness).</li>
@@ -6563,7 +6565,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     window.abpExcel = function () {
         if (!A.loaded) return; const P = A.P, t = P.tot, H = s => ({ v: s, s: 1 }), T6 = s => ({ v: s, s: 6 }), T7 = v => ({ v, s: 7 }), N = s => ({ v: s, s: 9 });
         const mlab = i => MN[i] + '-' + String(2000 + P.fy - (i < 9 ? 1 : 0)).slice(2), made = 'Made on ' + dstr(new Date()) + ' from the ABP RTG app (Life Tracking Sheet, thickness CBM, stock sheet, patching sheet, consumables sheet).';
-        const sum = [[{ v: `ABP ${P.FYN} - Conveyor belts (Apr-${String(2000 + P.fy - 1).slice(2)} to Mar-${String(2000 + P.fy).slice(2)})`, s: 5 }], [N(made)], null,
+        const sum = [[{ v: `ABP ${P.FYN} - ${P.SET.includeSteelCord ? 'Conveyor' : 'Fabric conveyor'} belts (Apr-${String(2000 + P.fy - 1).slice(2)} to Mar-${String(2000 + P.fy).slice(2)})`, s: 5 }], [N(made)], null,
             [H('Item'), H('Quantity'), H('Unit'), H('Cost (Rs)'), H('Cost (Rs Cr)')],
             ['Belt consumption', t.m, 'm', t.belt, { v: t.belt / 1e7, s: 8 }], ['Belt changes', t.n, 'changes', '', ''],
             ['Hot joints', t.j.Hot, 'joints', '', ''], ['Cold joints', t.j.Cold, 'joints', '', ''], ['Steel cord joints', t.j['Steel cord'], 'joints', '', ''], ['Super screw joints', t.j['Super screw'], 'joints', '', ''],

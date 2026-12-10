@@ -134,5 +134,7 @@
   "BUCKET CON",
   "NONE",
   ""
- ]
+ ],
+ "includeSteelCord": false,
+ "_steelCord": "includeSteelCord false = fabric only (steel cord and bucket left out). Set true to add steel cord belts back."
 }
