@@ -547,6 +547,7 @@
         .app-card.card-abp .app-icon { background: rgba(167,139,250,0.15); color: #a78bfa; }
         #abpScreen .sbc-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 900px) { #abpScreen .sbc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         #abpScreen .sbc-table td small { white-space: normal; }
+        #abpScreen .abp-link { color: var(--text-main); font-weight: 700; cursor: pointer; text-decoration: none; } #abpScreen .abp-link i { font-size: .65rem; color: var(--text-muted); margin-left: 4px; } #abpScreen .abp-link:hover, #abpScreen .abp-link:hover i { color: var(--teal); }
         #stkScreen .sbc-wrap > #stkTabs { margin-left: 16px; margin-right: 16px; }
         .stk-click { cursor: pointer; } .stk-click:hover { border-color: var(--teal); }
         .sbc-kpi.stk-click:has(.stk-on-k) { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal) inset; } .stk-on-k { color: inherit; }
@@ -721,7 +722,7 @@
         </div>
         <div style="text-align:center; margin-top:25px;">
             <button class="btn-slate" onclick="switchRole()"><i class="fas fa-user-shield"></i> Switch Role (Admin / User)</button>
-            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 10-Dec-b</div>
+            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 10-Dec-c</div>
         </div>
     </div>
 
@@ -6399,11 +6400,11 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             ${kpi(P.rows.filter(r => r.diff !== null && Math.abs(r.diff) > P.SET.mismatchDays).length, 'CBM vs average life mismatch', 'more than ' + P.SET.mismatchDays + ' days apart - see Life check')}</div>`;
         h += `<div class="sbc-grid2">${panel('<i class="fas fa-calendar"></i> Month-wise plan', `<div style="margin-bottom:6px"><button class="sbc-chip ${A.unit === 'm' ? 'on' : ''}" onclick="abpUnit('m')">Metres</button><button class="sbc-chip ${A.unit === 'rs' ? 'on' : ''}" onclick="abpUnit('rs')">Cost (Rs lakh)</button></div><div class="sbc-chart" style="height:300px"><canvas id="abpChMon"></canvas></div>`)}
             ${panel('<i class="fas fa-industry"></i> Department-wise plan', `<div class="sbc-chart" style="height:340px"><canvas id="abpChDept"></canvas></div><div class="sbc-tap">Tap a bar to see that department's belts</div>`)}</div>`;
-        const mh = `<thead><tr><th>Month</th><th>Replacements</th><th>Metres</th><th>Belt cost (Rs L)</th><th>Hot joints</th><th>Cold joints</th><th>Steel cord joints</th><th>Consumables (Rs L)</th><th>Service (Rs L)</th><th>Total (Rs L)</th></tr></thead>`;
-        const mrow = (l, a, cls) => `<tr class="${cls || ''}"><td>${l}</td><td>${fm(a.n)}</td><td>${fm(a.m)}</td><td>${lk(a.belt)}</td><td>${fm(a.j.Hot)}</td><td>${fm(a.j.Cold)}</td><td>${fm(a.j['Steel cord'])}</td><td>${lk(a.cons)}</td><td>${lk(a.svc)}</td><td><b>${lk(a.total)}</b></td></tr>`;
+        const mh = `<thead><tr><th>Month</th><th>Replacements</th><th>Metres</th><th>Belt cost (Rs L)</th><th>Hot joints</th><th>Cold joints</th>${P.tot.j['Steel cord'] ? '<th>Steel cord joints</th>' : ''}<th>Consumables (Rs L)</th><th>Service (Rs L)</th><th>Total (Rs L)</th></tr></thead>`;
+        const mrow = (l, a, cls) => `<tr class="${cls || ''}"><td>${l}</td><td>${fm(a.n)}</td><td>${fm(a.m)}</td><td>${lk(a.belt)}</td><td>${fm(a.j.Hot)}</td><td>${fm(a.j.Cold)}</td>${P.tot.j['Steel cord'] ? `<td>${fm(a.j['Steel cord'])}</td>` : ''}<td>${lk(a.cons)}</td><td>${lk(a.svc)}</td><td><b>${lk(a.total)}</b></td></tr>`;
         h += panel('<i class="fas fa-table"></i> Month-wise', tbl(mh, P.mon.map((a, i) => mrow(MN[i] + '-' + String(2000 + P.fy - (i < 9 ? 1 : 0)).slice(2), a)).join(''), mrow('Total', P.tot, 'tot')),
             `April holds every belt already due before ${P.FYN} (overdue or pushed), so it looks high.`);
-        h += panel('<i class="fas fa-table"></i> Department-wise', tbl(mh.replace('<th>Month</th>', '<th>Department</th>'), P.depts.map(d => mrow(`<a href="#" onclick="abpDept('${esc(d)}');abpTab('bp');return false">${esc(d)}</a>`, P.dep[d])).join(''), mrow('Total', P.tot, 'tot')));
+        h += panel('<i class="fas fa-table"></i> Department-wise', tbl(mh.replace('<th>Month</th>', '<th>Department</th>'), P.depts.map(d => mrow(`<span class="abp-link" onclick="abpDept('${esc(d)}');abpTab('bp')" title="See this department's belts">${esc(d)} <i class="fas fa-chevron-right"></i></span>`, P.dep[d])).join(''), mrow('Total', P.tot, 'tot')));
         return h;
     }
     function bpRows() {
