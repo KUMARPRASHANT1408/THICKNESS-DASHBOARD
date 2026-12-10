@@ -1,0 +1,138 @@
+{
+ "_readme": "ABP RTG settings. Change a number here (GitHub > abp_settings.json > edit) and the app uses it on the next refresh.",
+ "fy": 28,
+ "rollDefault": 350,
+ "rollSteelCord": 250,
+ "roll": {
+  "5660A0907": 250,
+  "5660A0908": 350,
+  "5660A0909": 250,
+  "5660A0910": 350,
+  "5660A0917": 350,
+  "5660A0918": 350,
+  "5660A0919": 250,
+  "5660A0923": 350,
+  "5660A0931": 250,
+  "5660A0941": 250,
+  "5660A0943": 350,
+  "5660A0963": 250,
+  "5660A0973": 250,
+  "5660A1041": 300,
+  "5660A1050": 350,
+  "5660A1059": 350,
+  "5660A1068": 350,
+  "5660A1069": 225,
+  "5660A1072": 250,
+  "5660A1075": 350,
+  "5660A1085": 275,
+  "5660A1086": 350,
+  "5660A1098": 350,
+  "5660A1139": 200,
+  "5660A1151": 250,
+  "5660A1157": 350,
+  "5660A1164": 250,
+  "5660A1165": 250,
+  "5660A1169": 350,
+  "5660A1188": 350
+ },
+ "rollNote": "Roll lengths taken from the stock notes / Required length column where written; every other UMC uses rollDefault.",
+ "jointNormDays": 0,
+ "kitGroup": {
+  "SAR": [
+   "SAR70",
+   "SAR",
+   "SAR-G",
+   "SARG",
+   "FR",
+   "FRSAR",
+   "USAR",
+   "HAR",
+   "M24"
+  ],
+  "SHR": [
+   "SHR",
+   "HR",
+   "HRT1",
+   "HR-T1",
+   "HRT2",
+   "HRT3"
+  ],
+  "UHR": [
+   "UHR",
+   "UHUA"
+  ]
+ },
+ "kitUmc": {
+  "SAR": "5404A0001",
+  "SHR": "5404A0029",
+  "UHR": "5404A0043",
+  "STEEL": "5044Y0003",
+  "STEEL_MB": "5044A0018"
+ },
+ "steelMbConveyors": [
+  "MB1",
+  "MB2"
+ ],
+ "coldSolution": {
+  "TBS3001": [
+   "SAR70",
+   "SAR",
+   "SAR-G",
+   "SARG",
+   "FR",
+   "FRSAR",
+   "USAR",
+   "HAR",
+   "M24",
+   "HRT1",
+   "HR-T1",
+   "HRT2"
+  ],
+  "TN9000": [
+   "SHR",
+   "HR",
+   "HRT3",
+   "UHR",
+   "UHUA"
+  ]
+ },
+ "solutionUmc": {
+  "TBS3001": {
+   "sol": "5410A0037",
+   "hard": "5410A0026",
+   "litres": 5,
+   "hardMl": 300
+  },
+  "TN9000": {
+   "sol": "5410A0039",
+   "hard": "5410A0028",
+   "litres": 5,
+   "hardMl": 300
+  },
+  "W101": {
+   "sol": "5410A0038",
+   "hard": "5410A0027",
+   "litres": 5,
+   "hardMl": 280
+  }
+ },
+ "superScrewUmc": "5328A0208",
+ "serviceRatePerMmWidth": {
+  "Cold": 12,
+  "Hot": 27,
+  "Steel cord": 103,
+  "Super screw": 0
+ },
+ "serviceItem": {
+  "Cold": "MSB04J01C0300002",
+  "Hot": "MSB04J01C0300004",
+  "Steel cord": "MSB04J01C0300005"
+ },
+ "repeatMinLifeDays": 60,
+ "mismatchDays": 90,
+ "skipGrades": [
+  "BUCKET CON",
+  "NONE",
+  ""
+ ]
+}

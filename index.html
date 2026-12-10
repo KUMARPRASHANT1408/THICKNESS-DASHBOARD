@@ -325,8 +325,8 @@
     }
             /* ===== SBC SCREEN ===== */
         .app-card.card-sbc .app-icon { background: rgba(245,158,11,0.15); color: #f59e0b; }
-        #sbcScreen, #stkScreen { display: none; position: fixed; inset: 0; z-index: 10000; background: var(--bg); overflow-y: auto; padding: 20px; color: var(--text-main); }
-        #sbcScreen .sbc-wrap, #stkScreen .sbc-wrap { max-width: 1300px; margin: 0 auto; }
+        #sbcScreen, #stkScreen, #abpScreen { display: none; position: fixed; inset: 0; z-index: 10000; background: var(--bg); overflow-y: auto; padding: 20px; color: var(--text-main); }
+        #sbcScreen .sbc-wrap, #stkScreen .sbc-wrap, #abpScreen .sbc-wrap { max-width: 1300px; margin: 0 auto; }
         .sbc-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 15px; }
         .sbc-bar h2 { margin: 0; font-size: 1.3rem; flex: 1; min-width: 220px; }
         .sbc-sel { background: var(--slate); color: #fff; border: 1px solid rgba(255,255,255,0.15); padding: 9px 12px; border-radius: 10px; font-weight: 700; }
@@ -505,12 +505,12 @@
         .chat-send, .bot-icon, .chat-toggle { background: var(--teal); box-shadow: none; }
 
         /* SBC tracker */
-        #sbcScreen, #stkScreen { padding: 0 0 24px; }
-        #sbcScreen .sbc-bar, #stkScreen .sbc-bar { position: sticky; top: 0; z-index: 50; background: var(--topbar); color: #fff; padding: 10px 16px; margin: 0 0 16px; }
-        #sbcScreen .sbc-bar h2, #stkScreen .sbc-bar h2 { color: #fff; font-size: 1.1rem; font-weight: 700; }
-        #sbcScreen .sbc-bar .btn-slate, #sbcScreen .sbc-bar .sbc-sel, #stkScreen .sbc-bar .btn-slate, #stkScreen .sbc-bar .sbc-sel { background: rgba(255,255,255,.1) !important; color: #fff !important; border-color: rgba(255,255,255,.3) !important; }
+        #sbcScreen, #stkScreen, #abpScreen { padding: 0 0 24px; }
+        #sbcScreen .sbc-bar, #stkScreen .sbc-bar, #abpScreen .sbc-bar { position: sticky; top: 0; z-index: 50; background: var(--topbar); color: #fff; padding: 10px 16px; margin: 0 0 16px; }
+        #sbcScreen .sbc-bar h2, #stkScreen .sbc-bar h2, #abpScreen .sbc-bar h2 { color: #fff; font-size: 1.1rem; font-weight: 700; }
+        #sbcScreen .sbc-bar .btn-slate, #sbcScreen .sbc-bar .sbc-sel, #stkScreen .sbc-bar .btn-slate, #stkScreen .sbc-bar .sbc-sel, #abpScreen .sbc-bar .btn-slate { background: rgba(255,255,255,.1) !important; color: #fff !important; border-color: rgba(255,255,255,.3) !important; }
         #sbcScreen .sbc-bar .sbc-sel option, #stkScreen .sbc-bar .sbc-sel option { color: #000; }
-        #sbcScreen .sbc-wrap > :not(.sbc-bar), #stkScreen .sbc-wrap > :not(.sbc-bar) { margin-left: 16px; margin-right: 16px; }
+        #sbcScreen .sbc-wrap > :not(.sbc-bar), #stkScreen .sbc-wrap > :not(.sbc-bar), #abpScreen .sbc-wrap > :not(.sbc-bar) { margin-left: 16px; margin-right: 16px; }
         .sbc-panel { border-radius: var(--radius); padding: 16px; }
         .sbc-kpi { text-align: left; }
         .sbc-kpi span { text-transform: none; letter-spacing: 0; font-size: .78rem; }
@@ -532,9 +532,9 @@
         #mainContent > .header .conv-logo { display: none; }
         .sbc-kpi { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; }
         .sbc-kpi b { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
-        #sbcScreen .sbc-bar, #stkScreen .sbc-bar { gap: 8px; }
-        #sbcScreen .sbc-bar h2, #stkScreen .sbc-bar h2 { min-width: 0; flex: 1 1 60%; font-size: 1rem; }
-        #sbcScreen .sbc-bar .btn-slate, #sbcScreen .sbc-bar .sbc-sel, #stkScreen .sbc-bar .btn-slate, #stkScreen .sbc-bar .sbc-sel { padding: 6px 10px; font-size: .85rem; }
+        #sbcScreen .sbc-bar, #stkScreen .sbc-bar, #abpScreen .sbc-bar { gap: 8px; }
+        #sbcScreen .sbc-bar h2, #stkScreen .sbc-bar h2, #abpScreen .sbc-bar h2 { min-width: 0; flex: 1 1 60%; font-size: 1rem; }
+        #sbcScreen .sbc-bar .btn-slate, #sbcScreen .sbc-bar .sbc-sel, #stkScreen .sbc-bar .btn-slate, #stkScreen .sbc-bar .sbc-sel, #abpScreen .sbc-bar .btn-slate { padding: 6px 10px; font-size: .85rem; }
         @media (max-width: 768px) { #mainContent > .header { margin: 0 -15px 12px; padding: 10px 15px; } .interactive-section { padding: 14px; } }
         .app-theme-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; white-space: nowrap; -webkit-text-fill-color: #fff; }
         .app-theme-btn:hover { background: rgba(255,255,255,.2); }
@@ -544,6 +544,9 @@
         #mainContent > .header .app-theme-btn { color: var(--text-main); -webkit-text-fill-color: currentColor; border-color: var(--glass-border); background: var(--glass-base); }
         /* ===== BELT STOCK & UMC FINDER ===== */
         .app-card.card-stk .app-icon { background: var(--good-soft); color: var(--green); }
+        .app-card.card-abp .app-icon { background: rgba(167,139,250,0.15); color: #a78bfa; }
+        #abpScreen .sbc-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 900px) { #abpScreen .sbc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        #abpScreen .sbc-table td small { white-space: normal; }
         #stkScreen .sbc-wrap > #stkTabs { margin-left: 16px; margin-right: 16px; }
         .stk-click { cursor: pointer; } .stk-click:hover { border-color: var(--teal); }
         .sbc-kpi.stk-click:has(.stk-on-k) { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal) inset; } .stk-on-k { color: inherit; }
@@ -710,10 +713,15 @@
                 <h3>Belt Stock &amp; UMC Finder</h3>
                 <p>Stock by UMC with cost, belts due in 3/6/8 months & UMC search</p>
             </div>
+            <div class="app-card card-abp glass-panel" id="card-abp" style="display:none;" onclick="openAbpApp()">
+                <div class="app-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="10" width="40" height="46" rx="5" fill="rgba(255,255,255,0.12)"/><path d="M24 8h16v8H24z"/><path d="M20 28h8M20 38h8M20 48h8"/><path d="M34 28h12M34 38h12M34 48h8" opacity="0.7"/></svg></div>
+                <h3>ABP RTG</h3>
+                <p>Annual belt plan: belts, joints, kits, solution, service cost, month &amp; department wise, plan vs actual</p>
+            </div>
         </div>
         <div style="text-align:center; margin-top:25px;">
             <button class="btn-slate" onclick="switchRole()"><i class="fas fa-user-shield"></i> Switch Role (Admin / User)</button>
-            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 07-Dec-b</div>
+            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 10-Dec-a</div>
         </div>
     </div>
 
@@ -1104,6 +1112,19 @@
       </div>
     </div>
 
+    <div id="abpScreen">
+      <div class="sbc-wrap">
+        <div class="sbc-bar">
+            <button class="btn-slate" onclick="closeAbpApp()"><i class="fas fa-arrow-left"></i> Home</button>
+            <h2 id="abpTitle"><i class="fas fa-clipboard-list" style="color:#a78bfa"></i> ABP RTG</h2>
+            <button class="btn-slate" onclick="abpReload()" title="Load the latest sheets again"><i class="fas fa-sync-alt"></i> Refresh</button>
+            <button class="btn-slate" onclick="abpExcel()" title="Download the full ABP as Excel"><i class="fas fa-file-excel"></i> Download Excel</button>
+            <button class="btn-slate" onclick="toggleTheme()" title="Switch light / dark theme"><i class="fas fa-moon js-theme-ico"></i> Theme</button>
+        </div>
+        <div id="abpBody"></div>
+      </div>
+    </div>
+
     <div id="beltInspectorScreen">
         <div class="inspector-header">
             <button class="back-home-btn" onclick="backToHome()" title="Back to Home"><i class="fas fa-arrow-left"></i> Home</button>
@@ -1212,7 +1233,7 @@
             document.getElementById('abn-admin-charts').style.display = currentRole === 'admin' ? 'grid' : 'none';
             document.getElementById('admin-schedule-kpi').style.display = currentRole === 'admin' ? 'block' : 'none';
             document.getElementById('card-bot').style.display = isAdmin ? '' : 'none';
-            const sbcc = document.getElementById('card-sbc'); if (sbcc) sbcc.style.display = isAdmin ? '' : 'none'; const stkc = document.getElementById('card-stk'); if (stkc) stkc.style.display = isAdmin ? '' : 'none';
+            const sbcc = document.getElementById('card-sbc'); if (sbcc) sbcc.style.display = isAdmin ? '' : 'none'; const stkc = document.getElementById('card-stk'); if (stkc) stkc.style.display = isAdmin ? '' : 'none'; const abpc = document.getElementById('card-abp'); if (abpc) abpc.style.display = isAdmin ? '' : 'none';
         }
 
         function finalizeLogin(roleText, badgeColor) {
@@ -6200,5 +6221,391 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
 })();
 </script>
 
+<script>
+// ================= ABP RTG - Annual Belt Plan (belts + joints + consumables + service), plan vs actual (10-Dec-2026) =================
+// Data: abp_life.csv (Life Tracking Sheet A-V), abp_consumables.csv, abp_settings.json, stock.csv (UMC rate), umc.csv (conveyor rate),
+// patching.csv + daily.csv (joint type), SBC app model (thickness next CBM, this FY plan / push lists, actual consumption).
+(function () {
+    const A = { loaded: false, loading: false, tab: 'ov', dept: '', q: '', unit: 'm', charts: {} };
+    const el = id => document.getElementById(id);
+    const key = s => String(s || '').trim().toUpperCase().replace(/\s+/g, '');
+    const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[,₹\s]/g, '')); return isFinite(n) ? n : 0; };
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fm = v => Math.round(v || 0).toLocaleString('en-IN');
+    const cr = v => ((v || 0) / 1e7).toFixed(2);
+    const lk = v => ((v || 0) / 1e5).toFixed(2);
+    const DAY = 864e5, MN = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+    const pd = s => { if (!s) return null; const d = new Date(String(s).slice(0, 10) + 'T00:00:00'); return isNaN(d) ? null : d; };
+    const dstr = d => d ? String(d.getDate()).padStart(2, '0') + '-' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + '-' + String(d.getFullYear()).slice(2) : '-';
+    const addD = (d, n) => new Date(d.getTime() + Math.round(n) * DAY);
+    const nh = h => String(h || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const getCsv = u => fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u + ' not found'); return r.text(); }).then(t => Papa.parse(t.replace(/^﻿/, ''), { header: true, skipEmptyLines: true }).data);
+    const lifeText = d => !d ? '-' : d < 365 ? Math.round(d / 30.42) + ' months' : Math.floor(d / 365) + ' y ' + Math.round((d % 365) / 30.42) + ' m';
+    const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+
+    // ---------- average life: same logic as the Life Tracking Sheet (AG/AH/AJ-AN), with the replacement dates in K,M,O,Q,S,U ----------
+    // valid life = time between two replacements when the newer replacement's reason is ply / cord / time / mother / hardness
+    const WEAR = /ply|cord|time|mother|hardness/i;
+    function avgLife(D, R, today) {
+        const n = D.filter(Boolean).length; if (!n || !D[0]) return { days: 0, n: 0, valid: 0, how: 'No replacement date' };
+        const run = (today - D[0]) / DAY, iv = [];
+        for (let k = 0; k < 5; k++) if (D[k] && D[k + 1] && WEAR.test(R[k] || '')) iv.push((D[k] - D[k + 1]) / DAY);
+        const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+        if (n === 1) return { days: run, n, valid: 0, how: 'Running life (only one replacement)' };
+        if (n === 2) return { days: ((D[0] - D[1]) / DAY + run) / 2, n, valid: iv.length, how: 'Average of last life and running life' };
+        if (n === 3 && (D[0].getFullYear() === 2022 || D[0].getFullYear() === 2023)) return { days: (iv.reduce((s, x) => s + x, 0) + run) / (iv.length + 1), n, valid: iv.length, how: 'Wear lives + running life' };
+        const use = n === 4 ? iv.slice(0, 3) : n === 5 ? iv.slice(0, 4) : iv;
+        if (use.length) return { days: avg(use), n, valid: use.length, how: 'Average of wear lives' };
+        return { days: run, n, valid: 0, how: 'Running life (no wear life recorded)' };
+    }
+
+    function load() {
+        if (A.loading) return; A.loading = true;
+        el('abpBody').innerHTML = '<div class="glass-panel sbc-panel" style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin"></i> Loading life tracking, stock, joints and thickness data...</div>';
+        const set = fetch('./abp_settings.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+        Promise.all([getCsv('./abp_life.csv'), getCsv('./abp_consumables.csv'), set, getCsv('./stock.csv'), getCsv('./umc.csv'), getCsv('./patching.csv').catch(() => []), getCsv('./daily.csv').catch(() => []),
+            window.sbcData ? window.sbcData() : Promise.reject(new Error('SBC app not found'))])
+            .then(([life, cons, S, stock, umc, pat, daily, D]) => { A.raw = { life, cons, S, stock, umc, pat, daily, D }; A.loaded = true; A.loading = false; build(); render(); })
+            .catch(e => { A.loading = false; el('abpBody').innerHTML = `<div class="glass-panel sbc-panel" style="padding:30px">Could not load the ABP data: ${esc(e.message || e)}. <button class="btn-slate" onclick="abpReload()">Try again</button></div>`; });
+    }
+
+    // ---------------- plan engine ----------------
+    function build() {
+        const { life, cons, S: SET, stock, umc, pat, daily, D } = A.raw, T = D.S.thk, M = D.M;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const fy = SET.fy, F0 = new Date(2000 + fy - 1, 3, 1), F1 = new Date(2000 + fy, 2, 31), FYN = "FY'" + fy;
+        // rates
+        const C0 = stock.length ? Object.keys(stock[0]) : [], col = re => C0.find(h => re.test(nh(h)));
+        const cU = col(/^umcaspernewqap/), cR = col(/^unitrate/), cSpec = col(/^specification/);
+        const umcRate = {}, umcSpec = {}; stock.forEach(r => { const u = key(r[cU]); if (u && /^\d/.test(u)) { umcRate[u] = num(r[cR]); umcSpec[u] = String(r[cSpec] || '').trim(); } });
+        const convRate = {}; umc.forEach(r => { const c = key(r.Conveyor); if (c && num(r.CostPerMtr) && !convRate[c]) convRate[c] = num(r.CostPerMtr); });
+        // consumables master
+        const item = {}; cons.forEach(r => { const code = (String(r.UMC || '').match(/\d{4}[A-Z]\d{4}/) || [])[0]; if (code && !item[code]) item[code] = { code, rate: num(r.UnitRate), uom: String(r.UOM || '').trim(), name: (String(r.Material || '').trim() + ' ' + String(r.Grade || '').trim()).trim(), vendor: String(r.Vendor || '').trim(), arc: String(r.ARC || '').trim(), stock: num(r.AvlStock), po: num(r.POStock) }; });
+        const sol = SET.solutionUmc; Object.keys(sol).forEach(s => { if (item[sol[s].sol]) item[sol[s].sol].name = s + ' cold solution'; if (item[sol[s].hard]) item[sol[s].hard].name = s + ' hardener'; });
+        Object.entries(SET.kitUmc).forEach(([g, u]) => { if (item[u]) item[u].name = 'Jointing kit - ' + (g === 'STEEL' ? 'Steel cord' : g === 'STEEL_MB' ? 'Steel cord (MB#1&2)' : g); });
+        if (item[SET.superScrewUmc]) item[SET.superScrewUmc].name = 'Super Screw 125';
+        // joint type sources
+        const patJ = {}; pat.forEach(r => { const c = key(r.Conveyor); if (c) patJ[c] = { hot: num(r.Hot), cold: num(r['Cold/MLT/FASTNER']) }; });
+        const dKey = daily.length ? Object.keys(daily[0]).find(h => h.trim() === 'Conveyor') : null, dJoint = {};
+        daily.forEach(r => { const c = key(dKey ? r[dKey] : ''), j = String(r['Type of joint'] || '').trim(); if (c && j && j !== '0') dJoint[c] = j; });
+        const grpOf = (map, g) => Object.keys(map).find(k => map[k].map(x => x.toUpperCase()).includes(g));
+        const skip = new Set((SET.skipGrades || []).map(x => x.toUpperCase()));
+        const planNow = new Set(M.fcP.filter(a => !M.pushPl.includes(a)).map(a => a.conv)), oldT = new Set(M.thkOld || []);
+        const rows = [], excl = [], ev = [];
+        life.forEach(r => {
+            const c = key(r.Conveyor); if (!c) return;
+            const grade = String(r.Grade || '').trim().toUpperCase(), t = T[c] || null, dept = String(r.Dept || (t && t.dept) || '-').trim();
+            const base = { c, name: String(r.Conveyor).trim(), dept, sec: String(r.Section || '').trim(), cat: r.Category || '', grade };
+            if (skip.has(grade)) { excl.push(Object.assign(base, { why: grade ? 'Bucket / no belt grade (' + grade + ')' : 'No belt grade' })); return; }
+            if (t && /not\s*exist/i.test(t.grade || '')) { excl.push(Object.assign(base, { why: 'Not existing in thickness sheet' })); return; }
+            const L = num(r.Length) || (t ? t.len : 0), W = num(r.Width);
+            if (!L) { excl.push(Object.assign(base, { why: 'No belt length' })); return; }
+            const Dt = [0, 1, 2, 3, 4, 5].map(k => pd(r['Rep' + k])), Rs = [0, 1, 2, 3, 4, 5].map(k => r['Reason' + k] || '');
+            const lf = avgLife(Dt, Rs, today), last = Dt[0] || (t && t.lastRep) || null;
+            const cbm = t && t.nextCbm && !oldT.has(c) ? new Date(t.nextCbm.getFullYear(), t.nextCbm.getMonth(), t.nextCbm.getDate()) : null;
+            // life due date is only meaningful with at least one finished life (2+ recorded changes); with one change the 'life' is just the belt's age
+            const lifeAny = last && lf.days > 0 ? addD(last, lf.days) : null, lifeNext = lf.n >= 2 ? lifeAny : null;
+            const diff = cbm && lifeNext ? Math.round((cbm - lifeNext) / DAY) : null;
+            const rep = lf.n >= 2 && lf.days >= (SET.repeatMinLifeDays || 60) ? lf.days : 0;
+            // first replacement date: thickness CBM; average life only when there is no CBM
+            let first = cbm || lifeAny, src = cbm ? 'Thickness CBM' : (lifeAny ? 'Average life (no CBM)' : '');
+            const dates = [];
+            if (first) {
+                if (planNow.has(c) && first < F0) { const r0 = first < today ? today : first; first = rep ? addD(r0, rep) : null; src = `In ${"FY'" + (fy - 1)} plan, next by average life`; }
+                else if (first < F0) { first = F0; src += ' - due before ' + FYN + ', put in April'; }
+                let d = first, k = 0; while (d && d <= F1 && k < 12) { if (d >= F0) dates.push(d); if (!rep) break; d = addD(d, rep); k++; }
+            }
+            // joint type
+            let jt, jsrc; const pj = patJ[c], dj = dJoint[c] || '';
+            if (/STEEL/.test(grade)) { jt = 'Steel cord'; jsrc = 'Belt grade'; }
+            else if (/super\s*screw/i.test(dj)) { jt = 'Super screw'; jsrc = 'Daily report'; }
+            else if (pj && (pj.hot || pj.cold) && pj.hot !== pj.cold) { jt = pj.hot > pj.cold ? 'Hot' : 'Cold'; jsrc = 'Patching sheet'; }
+            else if (/hot/i.test(dj)) { jt = 'Hot'; jsrc = 'Daily report'; } else if (/cold/i.test(dj)) { jt = 'Cold'; jsrc = 'Daily report'; }
+            else if (pj && pj.hot) { jt = 'Hot'; jsrc = 'Patching sheet (equal hot / cold)'; }
+            else { jt = 'Cold'; jsrc = 'Not recorded - taken as cold'; }
+            const u = String(r.UMC || '').trim().toUpperCase(), uOk = /^\d{4}[A-Z]\d{4}$/.test(u);
+            const roll = jt === 'Steel cord' ? SET.rollSteelCord : (uOk && SET.roll[u]) || SET.rollDefault;
+            const joints = Math.max(1, Math.ceil(L / roll));
+            const rate = (uOk && umcRate[u]) || convRate[c] || 0;
+            const kg = grpOf(SET.kitGroup, grade) || 'SAR', sg = grpOf(SET.coldSolution, grade) || 'TBS3001';
+            const lines = [];   // consumables per replacement: [code, qty]
+            if (jt === 'Hot') lines.push([SET.kitUmc[kg], joints]);
+            else if (jt === 'Steel cord') lines.push([SET.steelMbConveyors.map(key).includes(c) ? SET.kitUmc.STEEL_MB : SET.kitUmc.STEEL, joints]);
+            else if (jt === 'Cold') { lines.push([sol[sg].sol, joints * sol[sg].litres]); lines.push([sol[sg].hard, joints * sol[sg].hardMl]); }
+            else if (jt === 'Super screw') lines.push([SET.superScrewUmc, joints * W / 1000]);
+            const consCost = lines.reduce((s, [code, q]) => s + q * ((item[code] || {}).rate || 0), 0);
+            const svc = joints * W * ((SET.serviceRatePerMmWidth || {})[jt] || 0);
+            const o = Object.assign(base, { L, W, umc: uOk ? u : (r.UMC || '-'), spec: umcSpec[u] || '', rate, rateSrc: uOk && umcRate[u] ? 'Stock sheet' : (convRate[c] ? 'Cost sheet (conveyor)' : 'No rate'), jt, jsrc, roll, joints, kg, sg,
+                last, lf, cbm, lifeNext, diff, rep, src, dates, lines, consCost, svc, times: dates.length,
+                m: dates.length * L, beltCost: dates.length * L * rate, jn: dates.length * joints, cons: dates.length * consCost, svcT: dates.length * svc });
+            o.total = o.beltCost + o.cons + o.svcT; rows.push(o);
+            dates.forEach((d, i) => ev.push({ r: o, d, mi: (d.getMonth() + 9) % 12, n: i + 1 }));
+        });
+        // actual (FY of the plan) from the SBC app: metres by month / dept, joints from the daily report
+        const act = { m: Array(12).fill(0), cost: Array(12).fill(0), j: { Hot: Array(12).fill(0), Cold: Array(12).fill(0), 'Steel cord': Array(12).fill(0), 'Super screw': Array(12).fill(0) }, dept: {} };
+        (D.S.monthly || []).filter(x => x.fy === fy).forEach(x => { const r = rows.find(o => o.c === x.conv); const rt = r ? r.rate : (convRate[x.conv] || 0);
+            act.m[x.mi] += x.m; act.cost[x.mi] += x.m * rt; const dp = x.dept || (r && r.dept) || '-'; act.dept[dp] = act.dept[dp] || { m: 0, cost: 0 }; act.dept[dp].m += x.m; act.dept[dp].cost += x.m * rt; });
+        (D.S.daily || []).filter(x => x.fy === fy && x.date && x.joint).forEach(x => { const t = /steel/i.test(x.joint) ? 'Steel cord' : /screw/i.test(x.joint) ? 'Super screw' : /hot/i.test(x.joint) ? 'Hot' : 'Cold'; act.j[t][(x.date.getMonth() + 9) % 12]++; });
+        const lastMi = today >= F0 ? Math.min(11, (today.getFullYear() - F0.getFullYear()) * 12 + today.getMonth() - 3) : -1;
+        A.P = { SET, fy, FYN, F0, F1, today, rows, excl, ev, item, act, lastMi, umcRate };
+        aggregate();
+    }
+    function aggregate() {
+        const P = A.P, JT = ['Hot', 'Cold', 'Steel cord', 'Super screw'];
+        const z = () => ({ n: 0, m: 0, belt: 0, cons: 0, svc: 0, total: 0, j: { Hot: 0, Cold: 0, 'Steel cord': 0, 'Super screw': 0 }, items: {} });
+        const mon = MN.map(z), dep = {}, tot = z();
+        P.ev.forEach(e => { const r = e.r; [mon[e.mi], dep[r.dept] = dep[r.dept] || z(), tot].forEach(a => {
+            a.n++; a.m += r.L; a.belt += r.L * r.rate; a.cons += r.consCost; a.svc += r.svc; a.total += r.L * r.rate + r.consCost + r.svc; a.j[r.jt] += r.joints;
+            r.lines.forEach(([code, q]) => { a.items[code] = (a.items[code] || 0) + q; }); }); });
+        P.mon = mon; P.dep = dep; P.tot = tot; P.JT = JT;
+        P.depts = Object.keys(dep).sort((a, b) => dep[b].total - dep[a].total);
+    }
+
+    // ---------------- screens ----------------
+    window.openAbpApp = function () {
+        if (typeof currentRole === 'undefined' || currentRole !== 'admin') return;
+        el('landingPage').style.display = 'none'; el('abpScreen').style.display = 'block'; el('abpScreen').scrollTop = 0;
+        if (A.loaded) render(); else load();
+    };
+    window.closeAbpApp = function () { el('abpScreen').style.display = 'none'; el('landingPage').style.display = 'flex'; };
+    window.abpReload = function () { A.loaded = false; load(); };
+    window.abpTab = function (t) { A.tab = t; render(); el('abpScreen').scrollTop = 0; };
+    window.abpDept = function (d) { A.dept = A.dept === d ? '' : d; render(); };
+    window.abpUnit = function (u) { A.unit = u; render(); };
+    window.abpSearch = function (v) { A.q = v; const b = el('abpBpBody'); if (b) b.innerHTML = bpRows(); };
+    const kpi = (v, l, sub, cls) => `<div class="sbc-kpi glass-panel">${sub ? `<small class="stk-sub">${sub}</small>` : ''}<b class="${cls || ''}">${v}</b><span>${l}</span></div>`;
+    const panel = (title, inner, note) => `<div class="glass-panel sbc-panel"><h3>${title}</h3>${note ? `<div class="sbc-note" style="margin:-4px 0 8px">${note}</div>` : ''}${inner}</div>`;
+    const tbl = (head, body, foot) => `<div class="sbc-tablewrap"><table class="sbc-table">${head}<tbody>${body}</tbody>${foot ? `<tfoot>${foot}</tfoot>` : ''}</table></div>`;
+
+    function render() {
+        if (!A.loaded) return;
+        const P = A.P, tabs = [['ov', 'Overview'], ['bp', 'Belt plan'], ['cs', 'Joints & consumables'], ['lc', 'Life check'], ['pa', 'Plan vs actual'], ['as', 'Assumptions']];
+        el('abpTitle').innerHTML = `<i class="fas fa-clipboard-list" style="color:#a78bfa"></i> ABP RTG - ${P.FYN}`;
+        let h = `<div id="abpTabs" style="margin:0 0 12px">${tabs.map(([k, l]) => `<button class="sbc-chip ${A.tab === k ? 'on' : ''}" onclick="abpTab('${k}')">${l}</button>`).join('')}</div>`;
+        h += { ov: ovTab, bp: bpTab, cs: csTab, lc: lcTab, pa: paTab, as: asTab }[A.tab]();
+        Object.values(A.charts).forEach(c => { try { c.destroy(); } catch (e) { } }); A.charts = {};
+        el('abpBody').innerHTML = h; drawCharts();
+    }
+    function ovTab() {
+        const P = A.P, t = P.tot, rep = P.rows.filter(r => r.times > 1);
+        let h = `<div class="sbc-kpis">${kpi(fm(t.m) + ' m', 'Belt consumption', t.n + ' replacements on ' + P.rows.filter(r => r.times).length + ' conveyors')}
+            ${kpi('Rs ' + cr(t.belt) + ' Cr', 'Belt cost', 'metres x UMC rate')}
+            ${kpi(fm(t.j.Hot + t.j.Cold + t.j['Steel cord'] + t.j['Super screw']), 'Joints', `Hot ${fm(t.j.Hot)} &middot; Cold ${fm(t.j.Cold)} &middot; Steel cord ${fm(t.j['Steel cord'])}${t.j['Super screw'] ? ' &middot; Super screw ' + fm(t.j['Super screw']) : ''}`)}
+            ${kpi('Rs ' + cr(t.cons) + ' Cr', 'Jointing consumables', 'kits, cold solution, hardener')}
+            ${kpi('Rs ' + cr(t.svc) + ' Cr', 'Jointing service', 'vendor rate per mm width')}
+            ${kpi('Rs ' + cr(t.total) + ' Cr', 'Total ABP cost', 'belt + consumables + service', 'sbc-r')}
+            ${kpi(rep.length, 'Belts changed 2+ times', fm(rep.reduce((s, r) => s + (r.times - 1) * r.L, 0)) + ' m extra', rep.length ? 'sbc-y' : '')}
+            ${kpi(P.rows.filter(r => r.diff !== null && Math.abs(r.diff) > P.SET.mismatchDays).length, 'CBM vs average life mismatch', 'more than ' + P.SET.mismatchDays + ' days apart - see Life check')}</div>`;
+        h += `<div class="sbc-grid2">${panel('<i class="fas fa-calendar"></i> Month-wise plan', `<div style="margin-bottom:6px"><button class="sbc-chip ${A.unit === 'm' ? 'on' : ''}" onclick="abpUnit('m')">Metres</button><button class="sbc-chip ${A.unit === 'rs' ? 'on' : ''}" onclick="abpUnit('rs')">Cost (Rs lakh)</button></div><div class="sbc-chart" style="height:300px"><canvas id="abpChMon"></canvas></div>`)}
+            ${panel('<i class="fas fa-industry"></i> Department-wise plan', `<div class="sbc-chart" style="height:340px"><canvas id="abpChDept"></canvas></div><div class="sbc-tap">Tap a bar to see that department's belts</div>`)}</div>`;
+        const mh = `<thead><tr><th>Month</th><th>Replacements</th><th>Metres</th><th>Belt cost (Rs L)</th><th>Hot joints</th><th>Cold joints</th><th>Steel cord joints</th><th>Consumables (Rs L)</th><th>Service (Rs L)</th><th>Total (Rs L)</th></tr></thead>`;
+        const mrow = (l, a, cls) => `<tr class="${cls || ''}"><td>${l}</td><td>${fm(a.n)}</td><td>${fm(a.m)}</td><td>${lk(a.belt)}</td><td>${fm(a.j.Hot)}</td><td>${fm(a.j.Cold)}</td><td>${fm(a.j['Steel cord'])}</td><td>${lk(a.cons)}</td><td>${lk(a.svc)}</td><td><b>${lk(a.total)}</b></td></tr>`;
+        h += panel('<i class="fas fa-table"></i> Month-wise', tbl(mh, P.mon.map((a, i) => mrow(MN[i] + '-' + String(2000 + P.fy - (i < 9 ? 1 : 0)).slice(2), a)).join(''), mrow('Total', P.tot, 'tot')),
+            `April holds every belt already due before ${P.FYN} (overdue or pushed), so it looks high.`);
+        h += panel('<i class="fas fa-table"></i> Department-wise', tbl(mh.replace('<th>Month</th>', '<th>Department</th>'), P.depts.map(d => mrow(`<a href="#" onclick="abpDept('${esc(d)}');abpTab('bp');return false">${esc(d)}</a>`, P.dep[d])).join(''), mrow('Total', P.tot, 'tot')));
+        return h;
+    }
+    function bpRows() {
+        const P = A.P, q = String(A.q || '').trim().toUpperCase();
+        const L = P.rows.filter(r => (!A.dept || r.dept === A.dept) && (!q || (r.name + ' ' + r.umc + ' ' + r.grade + ' ' + r.sec).toUpperCase().includes(q))).sort((a, b) => b.times - a.times || (a.dates[0] || 9e15) - (b.dates[0] || 9e15));
+        return L.map(r => `<tr><td><b>${esc(r.name)}</b><br><small class="stk-sub">${esc(r.dept)} &middot; ${esc(r.sec)}</small></td><td>${esc(r.grade)}</td><td>${esc(r.umc)}</td><td>${fm(r.L)}</td><td>${fm(r.W)}</td>
+            <td>${r.jt}<br><small class="stk-sub">${esc(r.jsrc)}</small></td><td>${fm(r.roll)}</td><td>${r.joints}</td><td>${dstr(r.last)}</td><td>${lifeText(r.lf.days)}<br><small class="stk-sub">${r.lf.n} dates</small></td>
+            <td>${dstr(r.cbm)}</td><td>${dstr(r.lifeNext)}</td><td class="${r.diff !== null && Math.abs(r.diff) > P.SET.mismatchDays ? 'sbc-r' : ''}">${r.diff === null ? '-' : (r.diff > 0 ? '+' : '') + r.diff}</td>
+            <td style="text-align:left;white-space:normal;min-width:190px">${r.dates.length ? r.dates.map(dstr).join(', ') : '<span class="stk-sub">Not due</span>'}<small class="stk-sub">${esc(r.src)}</small></td><td class="${r.times > 1 ? 'sbc-y' : ''}"><b>${r.times}</b></td>
+            <td>${fm(r.m)}</td><td>${lk(r.beltCost)}</td><td>${fm(r.jn)}</td><td>${lk(r.cons)}</td><td>${lk(r.svcT)}</td><td><b>${lk(r.total)}</b></td></tr>`).join('') || '<tr><td colspan="21" style="text-align:center">No belt</td></tr>';
+    }
+    function bpTab() {
+        const P = A.P, ds = Object.keys(P.rows.reduce((o, r) => (o[r.dept] = 1, o), {})).sort();
+        return panel('<i class="fas fa-list"></i> Belt-wise plan', `<div style="margin-bottom:8px">${ds.map(d => `<button class="sbc-chip ${A.dept === d ? 'on' : ''}" onclick="abpDept('${esc(d)}')">${esc(d)}</button>`).join('')}</div>
+            <div class="sbc-tablewrap" style="max-height:70vh;overflow:auto"><table class="sbc-table"><thead><tr><th>Conveyor</th><th>Grade</th><th>UMC</th><th>Length (m)</th><th>Width (mm)</th><th>Joint</th><th>Roll (m)</th><th>Joints / change</th><th>Last change</th><th>Average life</th><th>Thickness CBM</th><th>Life due date</th><th>CBM - life (days)</th><th>${P.FYN} change dates</th><th>Times</th><th>Metres</th><th>Belt (Rs L)</th><th>Joints</th><th>Consumables (Rs L)</th><th>Service (Rs L)</th><th>Total (Rs L)</th></tr></thead><tbody id="abpBpBody">${bpRows()}</tbody></table></div>`,
+            `Sorted by belts changed most often, then by date. Joints per change = belt length / roll length, rounded up (a belt shorter than one roll still needs 1 joint).`);
+    }
+    function csTab() {
+        const P = A.P, t = P.tot, codes = Object.keys(t.items).sort((a, b) => t.items[b] * ((P.item[b] || {}).rate || 0) - t.items[a] * ((P.item[a] || {}).rate || 0));
+        const it = c => P.item[c] || { name: c, uom: '', rate: 0 };
+        let h = `<div class="sbc-kpis">${P.JT.map(j => kpi(fm(t.j[j]), j + ' joints', fm(P.ev.filter(e => e.r.jt === j).length) + ' belt changes')).join('')}</div>`;
+        h += panel('<i class="fas fa-toolbox"></i> Consumables needed in ' + P.FYN, tbl(`<thead><tr><th>Item</th><th>UMC</th><th>UOM</th><th>Unit rate (Rs)</th><th>Quantity</th><th>Cost (Rs L)</th><th>Stock today</th><th>On PO</th>${MN.map(m => `<th>${m}</th>`).join('')}</tr></thead>`,
+            codes.map(c => `<tr><td>${esc(it(c).name)}</td><td>${c}</td><td>${esc(it(c).uom)}</td><td>${it(c).rate < 100 ? it(c).rate.toFixed(2) : fm(it(c).rate)}</td><td><b>${fm(t.items[c])}</b></td><td><b>${lk(t.items[c] * it(c).rate)}</b></td><td>${fm(it(c).stock)}</td><td>${fm(it(c).po)}</td>${P.mon.map(a => `<td>${a.items[c] ? fm(a.items[c]) : '-'}</td>`).join('')}</tr>`).join(''),
+            `<tr class="tot"><td>Total</td><td></td><td></td><td></td><td></td><td>${lk(t.cons)}</td><td></td><td></td>${P.mon.map(a => `<td>${lk(a.cons)}</td>`).join('')}</tr>`),
+            `Hot joint: 1 kit per joint (SAR / SHR / UHR by belt grade). Steel cord: 1 kit per joint. Cold joint: ${P.SET.solutionUmc.TBS3001.litres} L solution + hardener per joint (TBS3001 / TN9000 by grade). Monthly row in the total = cost in Rs lakh.`);
+        const sv = P.SET.serviceRatePerMmWidth;
+        h += panel('<i class="fas fa-user-gear"></i> Jointing service cost', tbl(`<thead><tr><th>Joint type</th><th>Rate (Rs per mm width)</th><th>Joints</th><th>Cost (Rs L)</th></tr></thead>`,
+            P.JT.filter(j => t.j[j]).map(j => `<tr><td>${j}</td><td>${sv[j] || 0}</td><td>${fm(t.j[j])}</td><td>${lk(P.ev.filter(e => e.r.jt === j).reduce((s, e) => s + e.r.svc, 0))}</td></tr>`).join(''), `<tr class="tot"><td>Total</td><td></td><td>${fm(P.JT.reduce((s, j) => s + t.j[j], 0))}</td><td>${lk(t.svc)}</td></tr>`));
+        h += panel('<i class="fas fa-industry"></i> Joints by department', tbl(`<thead><tr><th>Department</th>${P.JT.map(j => `<th>${j}</th>`).join('')}<th>Consumables (Rs L)</th><th>Service (Rs L)</th></tr></thead>`,
+            P.depts.map(d => `<tr><td>${esc(d)}</td>${P.JT.map(j => `<td>${fm(P.dep[d].j[j])}</td>`).join('')}<td>${lk(P.dep[d].cons)}</td><td>${lk(P.dep[d].svc)}</td></tr>`).join(''), `<tr class="tot"><td>Total</td>${P.JT.map(j => `<td>${fm(t.j[j])}</td>`).join('')}<td>${lk(t.cons)}</td><td>${lk(t.svc)}</td></tr>`));
+        return h;
+    }
+    function lcTab() {
+        const P = A.P, md = P.SET.mismatchDays, mm = P.rows.filter(r => r.diff !== null && Math.abs(r.diff) > md).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)), rep = P.rows.filter(r => r.times > 1).sort((a, b) => b.times - a.times);
+        const noC = P.rows.filter(r => !r.cbm);
+        let h = `<div class="sbc-kpis">${kpi(mm.length, 'CBM and average life more than ' + md + ' days apart', 'check these belts')}${kpi(rep.length, 'Belts changed more than once in ' + P.FYN, '')}${kpi(noC.length, 'Belts with no thickness CBM', 'planned by average life')}${kpi(P.excl.length, 'Belts left out', 'bucket, no grade, not existing')}</div>`;
+        h += panel('<i class="fas fa-scale-unbalanced"></i> Thickness CBM vs average life', tbl(`<thead><tr><th>Conveyor</th><th>Dept</th><th>Grade</th><th>Last change</th><th>Average life</th><th>How life was worked out</th><th>Life due date</th><th>Thickness CBM</th><th>Difference (days)</th></tr></thead>`,
+            mm.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.dept)}</td><td>${esc(r.grade)}</td><td>${dstr(r.last)}</td><td>${lifeText(r.lf.days)}</td><td style="text-align:left">${esc(r.lf.how)}</td><td>${dstr(r.lifeNext)}</td><td>${dstr(r.cbm)}</td><td class="${r.diff > 0 ? 'sbc-g' : 'sbc-r'}"><b>${r.diff > 0 ? '+' : ''}${r.diff}</b></td></tr>`).join('')),
+            'Only belts with 2 or more recorded changes (a finished life). Positive = thickness says the belt lasts longer than its average life; negative = thickness says it is due earlier. The plan uses the thickness CBM date.');
+        h += panel('<i class="fas fa-rotate"></i> Belts changed more than once', tbl(`<thead><tr><th>Conveyor</th><th>Dept</th><th>Length (m)</th><th>Average life</th><th>Times</th><th>Dates</th><th>Metres</th></tr></thead>`,
+            rep.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.dept)}</td><td>${fm(r.L)}</td><td>${lifeText(r.rep)}</td><td><b>${r.times}</b></td><td style="text-align:left">${r.dates.map(dstr).join(', ')}</td><td>${fm(r.m)}</td></tr>`).join('')),
+            `Next change = previous change + average life, only when the belt has 2 or more recorded changes and an average life of at least ${P.SET.repeatMinLifeDays} days.`);
+        h += panel('<i class="fas fa-ban"></i> Belts left out', tbl(`<thead><tr><th>Conveyor</th><th>Dept</th><th>Grade</th><th>Reason</th></tr></thead>`, P.excl.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.grade)}</td><td style="text-align:left">${esc(r.why)}</td></tr>`).join('')));
+        return h;
+    }
+    function paTab() {
+        const P = A.P, a = P.act, started = P.lastMi >= 0;
+        const cum = arr => arr.reduce((o, v, i) => (o.push((o[i - 1] || 0) + v), o), []);
+        let h = started ? '' : `<div class="glass-panel sbc-panel" style="border-left:4px solid var(--teal)"><b>${P.FYN} starts on ${dstr(P.F0)}.</b> Actual consumption fills in month by month from the SBC sheet and the daily report; until then only the plan is shown.</div>`;
+        const ytdP = P.mon.slice(0, P.lastMi + 1).reduce((s, x) => s + x.m, 0), ytdA = a.m.slice(0, P.lastMi + 1).reduce((s, x) => s + x, 0);
+        h += `<div class="sbc-kpis">${kpi(fm(ytdP) + ' m', 'Plan to date')}${kpi(fm(ytdA) + ' m', 'Actual to date')}${kpi((ytdA - ytdP > 0 ? '+' : '') + fm(ytdA - ytdP) + ' m', 'Actual - plan', '', ytdA > ytdP ? 'sbc-r' : 'sbc-g')}${kpi(fm(P.tot.m) + ' m', 'Full year plan')}</div>`;
+        h += panel('<i class="fas fa-chart-line"></i> Plan vs actual - cumulative metres', '<div class="sbc-chart" style="height:300px"><canvas id="abpChPa"></canvas></div>');
+        const pj = m => P.JT.reduce((s, j) => s + m.j[j], 0), aj = i => P.JT.reduce((s, j) => s + a.j[j][i], 0);
+        h += panel('<i class="fas fa-table"></i> Month-wise plan vs actual', tbl(`<thead><tr><th>Month</th><th>Plan (m)</th><th>Actual (m)</th><th>Difference (m)</th><th>Plan belt cost (Rs L)</th><th>Actual belt cost (Rs L)</th><th>Plan joints</th><th>Actual joints</th><th>Plan consumables (Rs L)</th><th>Actual consumables* (Rs L)</th></tr></thead>`,
+            P.mon.map((m, i) => { const done = i <= P.lastMi, est = pj(m) ? m.cons / pj(m) * aj(i) : 0; return `<tr><td>${MN[i]}</td><td>${fm(m.m)}</td><td>${done ? fm(a.m[i]) : '-'}</td><td class="${done && a.m[i] > m.m ? 'sbc-r' : 'sbc-g'}">${done ? fm(a.m[i] - m.m) : '-'}</td><td>${lk(m.belt)}</td><td>${done ? lk(a.cost[i]) : '-'}</td><td>${fm(pj(m))}</td><td>${done ? fm(aj(i)) : '-'}</td><td>${lk(m.cons)}</td><td>${done ? lk(est) : '-'}</td></tr>`; }).join('')),
+            '* Actual consumables are estimated from actual joints x the same per-joint use. Actual metres come from the SBC sheet, actual joints from the daily report.');
+        const ds = Array.from(new Set(P.depts.concat(Object.keys(a.dept)))).sort();
+        h += panel('<i class="fas fa-industry"></i> Department-wise to date', tbl(`<thead><tr><th>Department</th><th>Plan to date (m)</th><th>Actual to date (m)</th><th>Difference (m)</th><th>Full year plan (m)</th></tr></thead>`,
+            ds.map(d => { const pm = P.ev.filter(e => e.r.dept === d && e.mi <= P.lastMi).reduce((s, e) => s + e.r.L, 0), am = (a.dept[d] || {}).m || 0; return `<tr><td>${esc(d)}</td><td>${fm(pm)}</td><td>${fm(am)}</td><td class="${am > pm ? 'sbc-r' : 'sbc-g'}">${fm(am - pm)}</td><td>${fm((P.dep[d] || {}).m || 0)}</td></tr>`; }).join('')));
+        A.paCum = { p: cum(P.mon.map(m => m.m)), a: cum(a.m).map((v, i) => i <= P.lastMi ? v : null) };
+        return h;
+    }
+    function asTab() {
+        const P = A.P, S = P.SET, used = {}; P.rows.forEach(r => { if (/^\d{4}[A-Z]\d{4}$/.test(r.umc)) (used[r.umc] = used[r.umc] || { n: 0, max: 0, roll: r.roll }), used[r.umc].n++, used[r.umc].max = Math.max(used[r.umc].max, r.L); });
+        let h = panel('<i class="fas fa-sliders"></i> How the plan is made', `<ol style="margin:0;padding-left:20px;line-height:1.7;font-size:.85rem">
+            <li>Belt list, length, width, grade, UMC and replacement history: Life Tracking Sheet (${P.rows.length + P.excl.length} conveyors, ${P.excl.length} left out).</li>
+            <li>First change date in ${P.FYN}: <b>thickness sheet next CBM</b>. If there is no CBM, last change + average life. A belt already due before ${dstr(P.F0)} (overdue or pushed) is put in April. A belt in the ${"FY'" + (P.fy - 1)} plan gets its next change by average life.</li>
+            <li>Average life: Life Tracking Sheet logic (1 change: running life; 2 changes: average of last and running life; more: average of lives ended by ply / cord / time / mother / hardness).</li>
+            <li>More than one change in the year: next = previous change + average life, when the belt has 2+ recorded changes and life of at least ${S.repeatMinLifeDays} days.</li>
+            <li>Joint type: steel cord by grade, else the patching sheet (more hot or more cold joints), else the daily report, else cold.</li>
+            <li>Joints per change = belt length / roll length, rounded up. Default roll ${S.rollDefault} m, steel cord ${S.rollSteelCord} m.</li>
+            <li>Belt cost = metres x stock sheet unit rate of the UMC (cost sheet rate of the conveyor if the UMC has no rate).</li>
+            <li>Service cost = joints x belt width (mm) x rate: Cold Rs ${S.serviceRatePerMmWidth.Cold}, Hot Rs ${S.serviceRatePerMmWidth.Hot}, Steel cord Rs ${S.serviceRatePerMmWidth['Steel cord']} per mm.</li>
+            <li>Settings are in <b>abp_settings.json</b> in GitHub; change a number there and press Refresh.</li></ol>`);
+        h += `<div class="sbc-grid2">` + panel('<i class="fas fa-ruler-horizontal"></i> Roll length by UMC', tbl(`<thead><tr><th>UMC</th><th>Roll (m)</th><th>From</th><th>Belts</th><th>Longest belt (m)</th></tr></thead>`,
+            Object.keys(used).sort().map(u => `<tr><td>${u}</td><td>${used[u].roll}</td><td>${S.roll[u] ? 'Stock notes' : 'Default'}</td><td>${used[u].n}</td><td>${fm(used[u].max)}</td></tr>`).join(''))) +
+            panel('<i class="fas fa-tags"></i> Kit and cold solution by grade', tbl(`<thead><tr><th>Grade</th><th>Hot joint kit</th><th>Cold solution</th></tr></thead>`,
+                Array.from(new Set(P.rows.map(r => r.grade))).sort().map(g => { const r = P.rows.find(x => x.grade === g); return `<tr><td>${esc(g)}</td><td>${r.jt === 'Steel cord' ? 'Steel cord kit' : r.kg + ' kit'}</td><td>${r.jt === 'Steel cord' ? '-' : r.sg}</td></tr>`; }).join(''))) + `</div>`;
+        return h;
+    }
+    function drawCharts() {
+        const P = A.P, C = window.Chart; if (!C) return;
+        const tick = css('--text-muted') || '#8592a6', grid = 'rgba(128,128,128,0.15)', sc = t => ({ ticks: { color: tick }, grid: { color: grid }, title: t ? { display: true, text: t, color: tick } : undefined });
+        const labs = MN.map((m, i) => m + '-' + String(2000 + P.fy - (i < 9 ? 1 : 0)).slice(2));
+        if (el('abpChMon')) {
+            const ds = A.unit === 'm' ? [{ label: 'Hot', key: 'Hot', c: '#e8793b' }, { label: 'Cold', key: 'Cold', c: '#3987e5' }, { label: 'Steel cord', key: 'Steel cord', c: '#7f7f7f' }, { label: 'Super screw', key: 'Super screw', c: '#a78bfa' }]
+                .map(s => ({ label: s.label + ' joint belts', data: P.mon.map((_, i) => P.ev.filter(e => e.mi === i && e.r.jt === s.key).reduce((t, e) => t + e.r.L, 0)), backgroundColor: s.c })).filter(s => s.data.some(Boolean))
+                : [['Belt', 'belt', '#3987e5'], ['Consumables', 'cons', '#f2a93b'], ['Service', 'svc', '#10b981']].map(([l, k, c]) => ({ label: l, data: P.mon.map(m => +(m[k] / 1e5).toFixed(2)), backgroundColor: c }));
+            A.charts.m = new C(el('abpChMon'), { type: 'bar', data: { labels: labs, datasets: ds }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tick } } }, scales: { x: Object.assign(sc(), { stacked: true }), y: Object.assign(sc(A.unit === 'm' ? 'metres' : 'Rs lakh'), { stacked: true, beginAtZero: true }) } } });
+        }
+        if (el('abpChDept')) {
+            const ds = P.depts;
+            A.charts.d = new C(el('abpChDept'), { type: 'bar', data: { labels: ds, datasets: [['Belt', 'belt', '#3987e5'], ['Consumables', 'cons', '#f2a93b'], ['Service', 'svc', '#10b981']].map(([l, k, c]) => ({ label: l, data: ds.map(d => +(P.dep[d][k] / 1e5).toFixed(2)), backgroundColor: c })) },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, onClick: (e, a) => { if (a.length) { A.dept = ds[a[0].index]; abpTab('bp'); } },
+                    plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { afterBody: x => { const d = P.dep[ds[x[0].dataIndex]]; return [fm(d.m) + ' m, ' + d.n + ' changes', 'Total Rs ' + lk(d.total) + ' lakh']; } } } },
+                    scales: { x: Object.assign(sc('Rs lakh'), { stacked: true, beginAtZero: true }), y: Object.assign(sc(), { stacked: true, ticks: { color: tick, autoSkip: false } }) } } });
+        }
+        if (el('abpChPa')) A.charts.p = new C(el('abpChPa'), { type: 'line', data: { labels: labs, datasets: [{ label: 'Plan', data: A.paCum.p, borderColor: '#3987e5', borderDash: [6, 4], pointRadius: 2 }, { label: 'Actual', data: A.paCum.a, borderColor: '#e8793b', pointRadius: 3, spanGaps: false }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tick } } }, scales: { x: sc(), y: Object.assign(sc('metres (cumulative)'), { beginAtZero: true }) } } });
+    }
+
+    // ---------------- Excel (own small writer, no library needed) ----------------
+    const XE = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+    const colL = n => { let s = ''; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+    // styles: 0 normal, 1 header, 2 text, 3 number, 4 date, 5 title, 6 total text, 7 total number, 8 2-dec, 9 note, 10 total 2-dec
+    const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0;(#,##0);&quot;-&quot;"/><numFmt numFmtId="165" formatCode="dd-mmm-yy"/><numFmt numFmtId="166" formatCode="0.00;(0.00);&quot;-&quot;"/></numFmts>
+<fonts count="5"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FF1F3A5F"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><i/><sz val="9"/><color rgb="FF555555"/><name val="Arial"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill></fills>
+<borders count="2"><border/><border><left style="thin"><color rgb="FFB7C3D0"/></left><right style="thin"><color rgb="FFB7C3D0"/></right><top style="thin"><color rgb="FFB7C3D0"/></top><bottom style="thin"><color rgb="FFB7C3D0"/></bottom></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf xfId="0" numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf xfId="0" fillId="0" fontId="0" numFmtId="0" borderId="1" applyBorder="1"/><xf xfId="0" fillId="0" fontId="0" numFmtId="164" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf xfId="0" fillId="0" fontId="0" numFmtId="165" borderId="1" applyNumberFormat="1" applyBorder="1"/>
+<xf xfId="0" borderId="0" fillId="0" numFmtId="0" fontId="2" applyFont="1"/><xf xfId="0" numFmtId="0" fontId="3" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf xfId="0" numFmtId="164" fontId="3" fillId="3" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf xfId="0" fillId="0" fontId="0" numFmtId="166" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf xfId="0" borderId="0" fillId="0" numFmtId="0" fontId="4" applyFont="1"/><xf xfId="0" numFmtId="166" fontId="3" fillId="3" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const xdate = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / DAY);
+    function sheetXml(sh) {
+        let rows = '', maxC = 0;
+        sh.rows.forEach((row, ri) => {
+            if (!row) return; let cs = '';
+            row.forEach((c, ci) => {
+                if (c === undefined) return; const o = (c && typeof c === 'object' && !(c instanceof Date)) ? c : { v: c };
+                let v = o.v, s = o.s; const ref = colL(ci) + (ri + 1); maxC = Math.max(maxC, ci);
+                if (v instanceof Date) { cs += `<c r="${ref}" s="${s === undefined ? 4 : s}"><v>${xdate(v)}</v></c>`; return; }
+                if (typeof v === 'number' && isFinite(v)) { cs += `<c r="${ref}" s="${s === undefined ? 3 : s}"><v>${Math.round(v * 100) / 100}</v></c>`; return; }
+                if (v === null || v === '' || v === undefined) { if (s !== undefined) cs += `<c r="${ref}" s="${s}"/>`; return; }
+                cs += `<c r="${ref}" s="${s === undefined ? 2 : s}" t="inlineStr"><is><t xml:space="preserve">${XE(v)}</t></is></c>`;
+            });
+            rows += `<row r="${ri + 1}"${sh.heights && sh.heights[ri] ? ` ht="${sh.heights[ri]}" customHeight="1"` : ''}>${cs}</row>`;
+        });
+        const cols = sh.cols ? `<cols>${sh.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+        const pane = sh.freeze ? `<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane xSplit="${sh.freeze[0]}" ySplit="${sh.freeze[1]}" topLeftCell="${colL(sh.freeze[0])}${sh.freeze[1] + 1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>` : '<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>';
+        const af = sh.filter ? `<autoFilter ref="${sh.filter}"/>` : '';
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}${cols}<sheetData>${rows}</sheetData>${af}</worksheet>`;
+    }
+    const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }; })();
+    function zip(files) {   // stored (no compression) zip
+        const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+        files.forEach(([name, txt]) => {
+            const nb = enc.encode(name), db = enc.encode(txt), crc = CRC(db), h = new DataView(new ArrayBuffer(30));
+            h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x5a21, true);
+            h.setUint32(14, crc, true); h.setUint32(18, db.length, true); h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true);
+            parts.push(new Uint8Array(h.buffer), nb, db);
+            const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(14, 0x5a21, true);
+            c.setUint32(16, crc, true); c.setUint32(20, db.length, true); c.setUint32(24, db.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+            cen.push(new Uint8Array(c.buffer), nb); off += 30 + nb.length + db.length;
+        });
+        const cl = cen.reduce((s, b) => s + b.length, 0), e = new DataView(new ArrayBuffer(22));
+        e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+        return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    }
+    function xlsx(sheets) {
+        const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+        const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+        const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${XE(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${sheets.some(s => s.filter) ? `<definedNames>${sheets.map((s, i) => s.filter ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${XE(s.name)}'!$${s.filter.replace(':', ':$').replace(/([A-Z]+)(\d+)/g, '$1$$$2')}</definedName>` : '').join('')}</definedNames>` : ''}</workbook>`;
+        const wr = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+        return zip([['[Content_Types].xml', ct], ['_rels/.rels', rels], ['xl/workbook.xml', wb], ['xl/_rels/workbook.xml.rels', wr], ['xl/styles.xml', STYLES]].concat(sheets.map((s, i) => ['xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(s)])));
+    }
+    window.abpExcel = function () {
+        if (!A.loaded) return; const P = A.P, t = P.tot, H = s => ({ v: s, s: 1 }), T6 = s => ({ v: s, s: 6 }), T7 = v => ({ v, s: 7 }), N = s => ({ v: s, s: 9 });
+        const mlab = i => MN[i] + '-' + String(2000 + P.fy - (i < 9 ? 1 : 0)).slice(2), made = 'Made on ' + dstr(new Date()) + ' from the ABP RTG app (Life Tracking Sheet, thickness CBM, stock sheet, patching sheet, consumables sheet).';
+        const sum = [[{ v: `ABP ${P.FYN} - Conveyor belts (Apr-${String(2000 + P.fy - 1).slice(2)} to Mar-${String(2000 + P.fy).slice(2)})`, s: 5 }], [N(made)], null,
+            [H('Item'), H('Quantity'), H('Unit'), H('Cost (Rs)'), H('Cost (Rs Cr)')],
+            ['Belt consumption', t.m, 'm', t.belt, { v: t.belt / 1e7, s: 8 }], ['Belt changes', t.n, 'changes', '', ''],
+            ['Hot joints', t.j.Hot, 'joints', '', ''], ['Cold joints', t.j.Cold, 'joints', '', ''], ['Steel cord joints', t.j['Steel cord'], 'joints', '', ''], ['Super screw joints', t.j['Super screw'], 'joints', '', ''],
+            ['Jointing consumables', '', '', t.cons, { v: t.cons / 1e7, s: 8 }], ['Jointing service', '', '', t.svc, { v: t.svc / 1e7, s: 8 }],
+            [T6('Total ABP cost'), T6(''), T6(''), T7(t.total), { v: t.total / 1e7, s: 10 }], null,
+            [N('Belts changed more than once: ' + P.rows.filter(r => r.times > 1).length + '. CBM vs average life more than ' + P.SET.mismatchDays + ' days apart: ' + P.rows.filter(r => r.diff !== null && Math.abs(r.diff) > P.SET.mismatchDays).length + '. Belts left out: ' + P.excl.length + '.')]];
+        const mh = [H('Month'), H('Belt changes'), H('Metres'), H('Belt cost (Rs)'), H('Hot joints'), H('Cold joints'), H('Steel cord joints'), H('Super screw joints'), H('Consumables (Rs)'), H('Service (Rs)'), H('Total (Rs)')];
+        const mr = (l, a, tot) => [tot ? T6(l) : l].concat([a.n, a.m, a.belt, a.j.Hot, a.j.Cold, a.j['Steel cord'], a.j['Super screw'], a.cons, a.svc, a.total].map(v => tot ? T7(v) : v));
+        const mon = [[{ v: `ABP ${P.FYN} - month-wise`, s: 5 }], [N('April holds every belt already due before ' + P.FYN + ' (overdue or pushed).')], null, mh].concat(P.mon.map((a, i) => mr(mlab(i), a)), [mr('Total', t, 1)]);
+        const dep = [[{ v: `ABP ${P.FYN} - department-wise`, s: 5 }], null, null, mh.map((x, i) => i ? x : H('Department'))].concat(P.depts.map(d => mr(d, P.dep[d])), [mr('Total', t, 1)]);
+        const dm = [[{ v: `ABP ${P.FYN} - department x month metres`, s: 5 }], null, null, [H('Department')].concat(MN.map((m, i) => H(mlab(i))), [H('Total (m)')])]
+            .concat(P.depts.map(d => [d].concat(MN.map((_, i) => P.ev.filter(e => e.r.dept === d && e.mi === i).reduce((s, e) => s + e.r.L, 0)), [P.dep[d].m])), [[T6('Total')].concat(P.mon.map(a => T7(a.m)), [T7(t.m)])]);
+        const evs = P.ev.slice().sort((a, b) => a.d - b.d || a.r.dept.localeCompare(b.r.dept));
+        const bp = [[{ v: `ABP ${P.FYN} - belt changes (one row per change)`, s: 5 }], [N('First date = thickness CBM (average life if no CBM). Next changes in the year = previous + average life.')], null,
+            ['Planned date', 'Month', 'Department', 'Section', 'Conveyor', 'Category', 'Grade', 'UMC', 'Specification', 'Length (m)', 'Width (mm)', 'Change no.', 'Joint type', 'Roll (m)', 'Joints', 'Rate (Rs/m)', 'Belt cost (Rs)', 'Consumables (Rs)', 'Service (Rs)', 'Total (Rs)', 'Date from'].map(H)]
+            .concat(evs.map(e => { const r = e.r; return [e.d, mlab(e.mi), r.dept, r.sec, r.name, r.cat, r.grade, r.umc, r.spec, r.L, r.W, e.n, r.jt, r.roll, r.joints, r.rate, r.L * r.rate, r.consCost, r.svc, r.L * r.rate + r.consCost + r.svc, e.n > 1 ? 'Previous change + average life' : r.src]; }),
+                [[T6('Total')].concat(Array(8).fill(T6('')), [T7(t.m), T6(''), T6(''), T6(''), T6(''), T7(P.JT.reduce((s, j) => s + t.j[j], 0)), T6(''), T7(t.belt), T7(t.cons), T7(t.svc), T7(t.total), T6('')])]);
+        const cv = [[{ v: `ABP ${P.FYN} - conveyor-wise (all belts in the Life Tracking Sheet)`, s: 5 }], null, null,
+            ['Department', 'Section', 'Conveyor', 'Grade', 'UMC', 'Length (m)', 'Width (mm)', 'Joint type', 'Joint type from', 'Roll (m)', 'Joints per change', 'Last change', 'Recorded changes', 'Average life (days)', 'Average life', 'How life was worked out', 'Life due date', 'Thickness CBM', 'CBM - life (days)', 'Times in ' + P.FYN, 'Change dates', 'Metres', 'Belt cost (Rs)', 'Joints', 'Consumables (Rs)', 'Service (Rs)', 'Total (Rs)'].map(H)]
+            .concat(P.rows.slice().sort((a, b) => a.dept.localeCompare(b.dept) || a.name.localeCompare(b.name)).map(r => [r.dept, r.sec, r.name, r.grade, r.umc, r.L, r.W, r.jt, r.jsrc, r.roll, r.joints, r.last || '', r.lf.n, Math.round(r.lf.days), lifeText(r.lf.days), r.lf.how, r.lifeNext || '', r.cbm || '', r.diff === null ? '' : r.diff, r.times, r.dates.map(dstr).join(', '), r.m, r.beltCost, r.jn, r.cons, r.svcT, r.total]));
+        const codes = Object.keys(t.items).sort((a, b) => t.items[b] * ((P.item[b] || {}).rate || 0) - t.items[a] * ((P.item[a] || {}).rate || 0)), it = c => P.item[c] || { name: c, uom: '', rate: 0 };
+        const cs = [[{ v: `ABP ${P.FYN} - jointing consumables`, s: 5 }], [N('Hot: 1 kit per joint by grade. Steel cord: 1 kit per joint. Cold: 5 L solution + hardener (300 ml TBS3001 / TN9000) per joint.')], null,
+            ['Item', 'UMC', 'UOM', 'Unit rate (Rs)', 'Quantity', 'Cost (Rs)', 'Stock today', 'On PO'].concat(MN.map((m, i) => mlab(i))).map(H)]
+            .concat(codes.map(c => [it(c).name, c, it(c).uom, it(c).rate, t.items[c], t.items[c] * it(c).rate, it(c).stock, it(c).po].concat(P.mon.map(a => a.items[c] || 0))),
+                [[T6('Total'), T6(''), T6(''), T6(''), T6(''), T7(t.cons), T6(''), T6('')].concat(P.mon.map(a => T7(a.cons)))], [null],
+                [[H('Joint type'), H('Service rate (Rs per mm width)'), H('Joints'), H('Service cost (Rs)')]], P.JT.filter(j => t.j[j]).map(j => [j, P.SET.serviceRatePerMmWidth[j] || 0, t.j[j], P.ev.filter(e => e.r.jt === j).reduce((s, e) => s + e.r.svc, 0)]));
+        const md = P.SET.mismatchDays, lc = [[{ v: 'Thickness CBM vs average life (more than ' + md + ' days apart)', s: 5 }], [N('Positive = thickness says the belt lasts longer than its average life. The plan uses the thickness CBM date.')], null,
+            ['Department', 'Conveyor', 'Grade', 'Last change', 'Average life (days)', 'How life was worked out', 'Life due date', 'Thickness CBM', 'Difference (days)'].map(H)]
+            .concat(P.rows.filter(r => r.diff !== null && Math.abs(r.diff) > md).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).map(r => [r.dept, r.name, r.grade, r.last || '', Math.round(r.lf.days), r.lf.how, r.lifeNext, r.cbm, r.diff]),
+                [null, [{ v: 'Belts left out', s: 5 }], ['Department', 'Conveyor', 'Grade', 'Reason'].map(H)], P.excl.map(r => [r.dept, r.name, r.grade, r.why]));
+        const sheets = [{ name: 'Summary', rows: sum, cols: [34, 14, 10, 16, 12] }, { name: 'Month wise', rows: mon, cols: [12, 10, 12, 16, 10, 10, 12, 12, 16, 14, 16], freeze: [1, 4] },
+            { name: 'Department wise', rows: dep, cols: [14, 10, 12, 16, 10, 10, 12, 12, 16, 14, 16], freeze: [1, 4] }, { name: 'Dept x Month', rows: dm, cols: [14].concat(Array(13).fill(10)), freeze: [1, 4] },
+            { name: 'Belt changes', rows: bp, cols: [11, 9, 11, 16, 14, 8, 9, 12, 30, 9, 9, 7, 10, 8, 7, 10, 14, 13, 12, 14, 34], freeze: [5, 4], filter: `A4:U${bp.length - 1}` },
+            { name: 'Conveyor wise', rows: cv, cols: [11, 16, 14, 9, 12, 9, 9, 10, 22, 8, 8, 11, 9, 10, 11, 30, 11, 11, 10, 9, 28, 10, 14, 8, 13, 12, 14], freeze: [3, 4], filter: `A4:AA${cv.length}` },
+            { name: 'Consumables', rows: cs, cols: [30, 12, 7, 12, 11, 14, 10, 9].concat(Array(12).fill(9)), freeze: [1, 4] }, { name: 'Life check', rows: lc, cols: [12, 16, 10, 11, 12, 34, 11, 11, 11, 11] }];
+        sheets.forEach(s => { s.heights = []; s.rows.forEach((r, i) => { if (r && r[0] && r[0].s === 1) s.heights[i] = 32; }); });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(xlsx(sheets)); a.download = `ABP_FY${P.fy}_RTG_${dstr(new Date())}.xlsx`;
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    };
+    window.__abp = A;
+})();
+
+</script>
 </body>
 </html>
