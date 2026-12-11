@@ -990,6 +990,7 @@ fy,dept,conv,mi,month,metres,source
 27,RMPP,J15C1,7,November,20,daily report log
 27,RMPP,J15C2,6,October,232,daily report log
 27,RMHS,J21C3,6,October,12,daily report log
+27,RMHS,J23RC1,1,May,17,pivot copy 27-Oct-2026
 27,RMHS,J23RC1,5,September,17,daily report log
 27,RMHS,J23RC1,8,December,17,daily report log
 27,RMHS,J24C1,0,April,900,daily report log
@@ -1131,6 +1132,7 @@ fy,dept,conv,mi,month,metres,source
 27,RMBB,RMBB-FCSBC2,0,April,53,daily report log
 27,RMHS,RMHS-RSC1,1,May,65,daily report log
 27,RMHS,RMHS-SH1C3,2,June,70,daily report log
+27,RMHS,RMHS-SH1C3,8,December,70,daily report log
 27,RMPP,RMPP-FCSBC1,7,November,46,daily report log
 27,RMPP,RMPP-FCSBC2,7,November,19,daily report log
 27,SP#1,RP11,7,November,60,daily report log
@@ -1168,7 +1170,9 @@ fy,dept,conv,mi,month,metres,source
 27,RMHS,SP1C1,1,May,321,daily report log
 27,SP#1,SP1C3,7,November,220,daily report log
 27,SP#2,SP2-2007,0,April,26,daily report log
+27,SP#2,SP2-2011,8,December,44,daily report log
 27,SP#2,SP2-7002,4,August,176,daily report log
+27,SP#2,SP2-7003,8,December,55,daily report log
 27,SP#2,SP2-HAC8011,1,May,70,daily report log
 27,SP#3,SP3-1002,0,April,43,daily report log
 27,SP#3,SP3-1025,4,August,304,daily report log
