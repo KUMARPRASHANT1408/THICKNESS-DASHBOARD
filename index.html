@@ -722,7 +722,7 @@
         </div>
         <div style="text-align:center; margin-top:25px;">
             <button class="btn-slate" onclick="switchRole()"><i class="fas fa-user-shield"></i> Switch Role (Admin / User)</button>
-            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 10-Dec-c</div>
+            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 15-Dec-a</div>
         </div>
     </div>
 
@@ -5313,6 +5313,11 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         });
     }
     window.stkReload = function () { K.loaded = false; K.sel = null; load(); };
+    // stock + UMC finder data for other apps (ABP RTG): conveyor -> UMC as per New QAP, without opening the Stock app
+    window.stkData = function () {
+        if (K.loaded) return Promise.resolve(K);
+        return Promise.all([get('./stock.csv'), get('./umcf.csv'), get('./data.csv')]).then(([st, uf, thk]) => { if (!K.loaded) { build(st, uf, thk); applyNotes(); } return K; });
+    };
     window.stkTab = function (t) { K.tab = t; render(); el('stkScreen').scrollTop = 0; };
 
     // ---------------- render ----------------
@@ -6265,14 +6270,14 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         el('abpBody').innerHTML = '<div class="glass-panel sbc-panel" style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin"></i> Loading life tracking, stock, joints and thickness data...</div>';
         const set = fetch('./abp_settings.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
         Promise.all([getCsv('./abp_life.csv'), getCsv('./abp_consumables.csv'), set, getCsv('./stock.csv'), getCsv('./umc.csv'), getCsv('./patching.csv').catch(() => []), getCsv('./daily.csv').catch(() => []),
-            window.sbcData ? window.sbcData() : Promise.reject(new Error('SBC app not found'))])
-            .then(([life, cons, S, stock, umc, pat, daily, D]) => { A.raw = { life, cons, S, stock, umc, pat, daily, D }; A.loaded = true; A.loading = false; build(); render(); })
+            window.sbcData ? window.sbcData() : Promise.reject(new Error('SBC app not found')), window.stkData ? window.stkData() : Promise.reject(new Error('Stock app not found'))])
+            .then(([life, cons, S, stock, umc, pat, daily, D, K]) => { A.raw = { life, cons, S, stock, umc, pat, daily, D, K }; A.loaded = true; A.loading = false; build(); render(); })
             .catch(e => { A.loading = false; el('abpBody').innerHTML = `<div class="glass-panel sbc-panel" style="padding:30px">Could not load the ABP data: ${esc(e.message || e)}. <button class="btn-slate" onclick="abpReload()">Try again</button></div>`; });
     }
 
     // ---------------- plan engine ----------------
     function build() {
-        const { life, cons, S: SET, stock, umc, pat, daily, D } = A.raw, T = D.S.thk, M = D.M;
+        const { life, cons, S: SET, stock, umc, pat, daily, D, K } = A.raw, T = D.S.thk, M = D.M, convUmc = (K && K.convUmc) || {};
         const today = new Date(); today.setHours(0, 0, 0, 0);
         const fy = SET.fy, F0 = new Date(2000 + fy - 1, 3, 1), F1 = new Date(2000 + fy, 2, 31), FYN = "FY'" + fy;
         // rates
@@ -6325,7 +6330,8 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             else if (/hot/i.test(dj)) { jt = 'Hot'; jsrc = 'Daily report'; } else if (/cold/i.test(dj)) { jt = 'Cold'; jsrc = 'Daily report'; }
             else if (pj && pj.hot) { jt = 'Hot'; jsrc = 'Patching sheet (equal hot / cold)'; }
             else { jt = 'Cold'; jsrc = 'Not recorded - taken as cold'; }
-            const u = String(r.UMC || '').trim().toUpperCase(), uOk = /^\d{4}[A-Z]\d{4}$/.test(u);
+            // UMC = 'UMC as per New QAP' (UMC finder / stock sheet installed location); the Life Tracking Sheet UMC only if that is missing
+            const uL = String(r.UMC || '').trim().toUpperCase(), uN = convUmc[c] || '', u = /^\d{4}[A-Z]\d{4}$/.test(uN) ? uN : (umcRate[uL] !== undefined ? uL : ''), uOk = !!u;
             const roll = jt === 'Steel cord' ? SET.rollSteelCord : (uOk && SET.roll[u]) || SET.rollDefault;
             const joints = Math.max(1, Math.ceil(L / roll));
             const rate = (uOk && umcRate[u]) || convRate[c] || 0;
@@ -6337,7 +6343,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             else if (jt === 'Super screw') lines.push([SET.superScrewUmc, joints * W / 1000]);
             const consCost = lines.reduce((s, [code, q]) => s + q * ((item[code] || {}).rate || 0), 0);
             const svc = joints * W * ((SET.serviceRatePerMmWidth || {})[jt] || 0);
-            const o = Object.assign(base, { L, W, umc: uOk ? u : (r.UMC || '-'), spec: umcSpec[u] || '', rate, rateSrc: uOk && umcRate[u] ? 'Stock sheet' : (convRate[c] ? 'Cost sheet (conveyor)' : 'No rate'), jt, jsrc, roll, joints, kg, sg,
+            const o = Object.assign(base, { L, W, umc: uOk ? u : '-', spec: umcSpec[u] || '', rate, rateSrc: uOk && umcRate[u] ? 'Stock sheet' : (convRate[c] ? 'Cost sheet (conveyor)' : 'No rate'), jt, jsrc, roll, joints, kg, sg,
                 last, lf, cbm, lifeNext, diff, rep, src, dates, lines, consCost, svc, times: dates.length,
                 m: dates.length * L, beltCost: dates.length * L * rate, jn: dates.length * joints, cons: dates.length * consCost, svcT: dates.length * svc });
             o.total = o.beltCost + o.cons + o.svcT; rows.push(o);
