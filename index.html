@@ -722,7 +722,7 @@
         </div>
         <div style="text-align:center; margin-top:25px;">
             <button class="btn-slate" onclick="switchRole()"><i class="fas fa-user-shield"></i> Switch Role (Admin / User)</button>
-            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 15-Dec-a</div>
+            <div style="margin-top:10px; font-size:0.7rem; color:var(--text-muted);">Build 16-Dec-a</div>
         </div>
     </div>
 
@@ -6331,7 +6331,8 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             else if (pj && pj.hot) { jt = 'Hot'; jsrc = 'Patching sheet (equal hot / cold)'; }
             else { jt = 'Cold'; jsrc = 'Not recorded - taken as cold'; }
             // UMC = 'UMC as per New QAP' (UMC finder / stock sheet installed location); the Life Tracking Sheet UMC only if that is missing
-            const uL = String(r.UMC || '').trim().toUpperCase(), uN = convUmc[c] || '', u = /^\d{4}[A-Z]\d{4}$/.test(uN) ? uN : (umcRate[uL] !== undefined ? uL : ''), uOk = !!u;
+            const uL = String(r.UMC || '').trim().toUpperCase(), uN = convUmc[c] || convUmc[c + 'CONVEYOR'] || convUmc[c.replace(/CONVEYOR$/, '')] || convUmc[c.replace('CQD', 'CDQ')] || '',   // names differ slightly between sheets (BOOM / BOOM Conveyor, CQD / CDQ)
+                   u = /^\d{4}[A-Z]\d{4}$/.test(uN) ? uN : (umcRate[uL] !== undefined ? uL : ''), uOk = !!u;
             const roll = jt === 'Steel cord' ? SET.rollSteelCord : (uOk && SET.roll[u]) || SET.rollDefault;
             const joints = Math.max(1, Math.ceil(L / roll));
             const rate = (uOk && umcRate[u]) || convRate[c] || 0;
