@@ -1112,6 +1112,7 @@ fy,dept,conv,mi,month,metres,source
 27,DRI,PSB1-BC23B,1,May,50,daily report log
 27,DRI,PSB1-BC30,7,November,140,daily report log
 27,DRI,PSB3-BC11,7,November,18,daily report log
+27,DRI,PSB3-JH6C1,8,December,50,daily report log
 27,DRI,PSB3-REVERSIBLE,1,May,22,daily report log
 27,DRI,PSB4-BC21,2,June,16,daily report log
 27,DRI,PSB4-BC23B,2,June,50,daily report log
@@ -1191,6 +1192,7 @@ fy,dept,conv,mi,month,metres,source
 27,SP#3,SP3-8001,0,April,162,daily report log
 27,SP#3,SP3-9001,0,April,242,daily report log
 27,SMS#2,T38C1,3,July,995,daily report log
+27,SMS#2,T41C2,8,December,140,daily report log
 27,SMS#2,T44AC2,6,October,50,daily report log
 27,RMBB,TBSBOOM2,4,August,70,daily report log
 27,RMHS,TT4C3,0,April,235,daily report log
