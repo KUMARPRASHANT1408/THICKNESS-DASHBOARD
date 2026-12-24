@@ -5087,7 +5087,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         };
         const deptCols = H.filter(h => /nos$/.test(nh(h))).map(h => { const base = nh(h).replace(/nos$/, ''); return { label: String(h).split(/[\s �(]/)[0], n: h, l: H.find(x => nh(x) === base + 'length') }; });
         const g = (r, c) => c ? r[c] : '';
-        K.availCol = !!C.avail; K.availCostCol = !!C.availCost;
+        K.availCol = false; K.hasCentral = !!C.avail; K.availCostCol = !!C.availCost;
         K.stock = []; K.byUmc = {};
         stock.forEach(r => {
             const u = key(g(r, C.umc)); if (!u || u === '0' || /^#|REF!|N\/A/i.test(u)) return;   // skip broken Excel rows (#REF!, #N/A)
@@ -5102,12 +5102,12 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             o.total = num(g(r, C.total)) || (o.phys + o.graph + o.vmi + o.sc + o.pr + o.po);
             o.order = o.vmi + o.sc + o.pr + o.po;   // not yet in store
             o.inv = C.inv ? num(g(r, C.inv)) : o.phys * o.rate;
-            if (C.avail) {   // 'Belt stock available (Not posted & central stock)' is the physical stock; its own cost column is the inventory
-                o.sheetPhys = o.phys; o.phys = num(g(r, C.avail)); o.graph = 0; o.total = o.phys + o.order;
-                o.inv = C.availCost ? num(g(r, C.availCost)) : o.phys * o.rate;
-            }
+            // 24-Dec-26: stock = column AU 'Total Stock (Current+PR/PO/DO/VMI)'; in store = total - (PR + PO/DO + SC + VMI)
+            o.phys = Math.max(0, o.total - o.order - o.graph);
+            // 'Belt stock available (Not posted & central stock)' = belts left with central RTG after charge-out; shown in the ABP RTG app
+            o.central = C.avail ? num(g(r, C.avail)) : 0; o.vCentral = C.availCost ? num(g(r, C.availCost)) : o.central * o.rate;
             o.vPhys = (C.inv || C.availCost) ? o.inv : o.phys * o.rate; o.vGraph = o.graph * o.rate; o.vOrder = o.order * o.rate; o.vTotal = o.vPhys + o.vGraph + o.vOrder;
-            if (K.byUmc[u]) { ['phys', 'graph', 'vmi', 'sc', 'pr', 'po', 'total', 'order', 'vPhys', 'vGraph', 'vOrder', 'vTotal'].forEach(f => K.byUmc[u][f] += o[f]); return; }
+            if (K.byUmc[u]) { ['phys', 'graph', 'vmi', 'sc', 'pr', 'po', 'total', 'order', 'vPhys', 'vGraph', 'vOrder', 'vTotal', 'central', 'vCentral'].forEach(f => K.byUmc[u][f] += o[f]); return; }
             K.byUmc[u] = o; K.stock.push(o);
         });
         // thickness sheet: length + next CBM of every belt
@@ -5340,7 +5340,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         const s = (f, arr) => (arr || K.stock).reduce((a, x) => a + (x[f] || 0), 0);
         const below = K.stock.filter(x => x.belowSafe);
         return {
-            n: K.stock.length, phys: s('phys'), graph: s('graph'), order: s('order'), total: s('total'), vPhys: s('vPhys'), vGraph: s('vGraph'), vOrder: s('vOrder'), vTotal: s('vTotal'),
+            n: K.stock.length, phys: s('phys'), graph: s('graph'), order: s('order'), pr: s('pr'), po: s('po'), sc: s('sc'), vmi: s('vmi'), total: s('total'), vPhys: s('vPhys'), vGraph: s('vGraph'), vOrder: s('vOrder'), vTotal: s('vTotal'),
             safety: s('safety'), inst: s('il'), below, belowM: below.reduce((a, x) => a - x.safeGap, 0), belowV: below.reduce((a, x) => a - x.safeGap * x.rate, 0),
             n3: s('n3'), n6: s('n6'), n8: s('n8'),
             short3: K.stock.filter(x => x.b3 < 0), short6: K.stock.filter(x => x.b6 < 0), short8: K.stock.filter(x => x.b8 < 0), zero: K.stock.filter(x => x.zero)
@@ -5520,7 +5520,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         const tot = f => fm(L.reduce((a, x) => a + f(x), 0));
         const foot = `<tr class="tot"><td>Total (${L.length})</td><td></td><td class="stk-hcol">${(v => (v < 0 ? '-' : '+') + fm(Math.abs(v)))(L.reduce((a, x) => a + sfBal(x, h), 0))}</td><td>${tot(x => x.safety)}</td>${hs.map(k => `<td class="${on(k)}">${tot(x => x['n' + k])}</td>`).join('')}${hs.map(k => `<td class="${on(k)}">${tot(x => x.safety + x['n' + k])}</td>`).join('')}<td>${tot(x => x.phys)}</td><td>${tot(x => x.order)}</td>${hs.map(k => `<td class="${on(k)}">${tot(x => Math.max(0, -sfBal(x, k)))}</td>`).join('')}${hs.map(k => `<td class="${on(k)}">${tot(x => Math.max(0, sfBal(x, k)))}</td>`).join('')}</tr>`;
         const hl = h === '0' ? 'As on date' : 'Next ' + h + ' months (' + sfEnd(h) + ')';
-        const src = K.availCol ? `<div class="sbc-note" style="margin:0 0 10px">In store = stock sheet column "Belt stock available (Not posted &amp; central stock)"${K.availCostCol ? ', cost = "Inventory cost of belt available (Not posted &amp; central stock)"' : ''}.</div>` : `<div class="sbc-note" style="margin:0 0 10px;color:var(--amber,#b45309)"><i class="fas fa-circle-info"></i> The stock sheet does not have the column "Belt stock available (Not posted &amp; central stock)" yet, so "Physical Current Stock" is used for In store. It switches by itself once the column comes in the sheet.</div>`;
+        const src = `<div class="sbc-note" style="margin:0 0 10px">Total stock = stock sheet column "Total Stock (Current+PR/PO/DO/VMI)"; in store = total stock - (PR + PO/DO + SC + VMI). Hover "On order" for the PR / PO split.</div>`;
         return src + sfChartsHtml('stkChSfQ', 'stkChSfC') + `
         <div class="stk-sfrow">
             <div class="glass-panel sbc-panel stk-sftab" id="stkSfTable">
@@ -5807,15 +5807,15 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         const sh = (L, f) => L.reduce((a, x) => a - x[f], 0), shv = (L, f) => L.reduce((a, x) => a - x[f] * x.rate, 0);
         let h = `<div class="sbc-kpis">
             ${kpi('Rs ' + cr(T.vPhys) + ' Cr', '1. In store now (inventory)', fm(T.phys) + ' m physical stock' + (T.graph ? ` &middot; graphene ${fm(T.graph)} m (Rs ${cr(T.vGraph)} Cr) kept separate` : '') + ' &middot; tap for list', K.ov === 'store' ? 'stk-on-k' : '', "stkOv('store')")}
-            ${kpi('Rs ' + cr(T.vOrder) + ' Cr', '2. Coming (on order)', fm(T.order) + ' m in PO/DO, PR, SC, VMI &middot; ' + K.stock.filter(x => x.order > 0).length + ' UMCs &middot; tap for list', K.ov === 'order' ? 'stk-on-k' : '', "stkOv('order')")}
-            ${kpi('Rs ' + cr(T.vPhys + T.vGraph + T.vOrder) + ' Cr', 'Total stock = 1 + 2' + (T.graph ? ' + graphene' : ''), fm(T.total) + ' m &middot; ' + T.n + ' UMCs', '', "stkGo('all')")}
+            ${kpi('Rs ' + cr(T.vOrder) + ' Cr', '2. Coming (on order)', fm(T.order) + ' m: PO/DO ' + fm(T.po) + ' m &middot; PR ' + fm(T.pr) + ' m' + (T.sc ? ' &middot; SC ' + fm(T.sc) + ' m' : '') + (T.vmi ? ' &middot; VMI ' + fm(T.vmi) + ' m' : '') + ' &middot; ' + K.stock.filter(x => x.order > 0).length + ' UMCs &middot; tap for list', K.ov === 'order' ? 'stk-on-k' : '', "stkOv('order')")}
+            ${kpi('Rs ' + cr(T.vPhys + T.vGraph + T.vOrder) + ' Cr', 'Total stock (current + PR/PO/DO) = 1 + 2' + (T.graph ? ' + graphene' : ''), fm(T.total) + ' m &middot; ' + T.n + ' UMCs', '', "stkGo('all')")}
             ${kpi(T.zero.length + ' UMCs', 'Zero physical stock', 'Nothing in store &middot; ' + T.zero.filter(x => x.order > 0).length + ' of them on order &middot; tap for list', T.zero.length ? 'sbc-r' : 'sbc-g', "stkOv('zero')")}
             ${kpi(T.below.length + ' UMCs', 'Safety deficit as on date', 'Total stock below safety stock &middot; ' + fm(T.belowM) + ' m &middot; Rs ' + cr(T.belowV) + ' Cr &middot; tap for list', T.below.length ? 'sbc-r' : 'sbc-g', "stkGo('below')")}
             ${kpi(fm(T.n3) + ' m', 'Belts due in 3 months', 'Up to ' + dstr(K.h.h3) + ' &middot; ' + T.short3.length + ' UMCs in safety deficit (' + fm(sh(T.short3, 'b3')) + ' m, Rs ' + cr(shv(T.short3, 'b3')) + ' Cr)', T.short3.length ? 'sbc-y' : '', "stkGo('s3')")}
             ${kpi(fm(T.n6) + ' m', 'Belts due in 6 months', 'Up to ' + dstr(K.h.h6) + ' &middot; ' + T.short6.length + ' UMCs in safety deficit (' + fm(sh(T.short6, 'b6')) + ' m, Rs ' + cr(shv(T.short6, 'b6')) + ' Cr)', T.short6.length ? 'sbc-y' : '', "stkGo('s6')")}
             ${kpi(fm(T.n8) + ' m', 'Belts due in 8 months', 'Up to ' + dstr(K.h.h8) + ' &middot; ' + T.short8.length + ' UMCs in safety deficit (' + fm(sh(T.short8, 'b8')) + ' m, Rs ' + cr(shv(T.short8, 'b8')) + ' Cr)', T.short8.length ? 'sbc-y' : '', "stkGo('s8')")}
         </div>
-        <div class="sbc-note" style="margin:-4px 0 12px">Belts due = belts whose next CBM (thickness sheet) has already passed or falls before the end of the 3rd / 6th / 8th month from now; the full belt length is counted against its New UMC (conveyor &rarr; UMC from the UMC finder sheet). Belts marked "Not Existing" or bucket conveyor (cover grade column of the thickness sheet) are left out. In store = ${K.availCol ? '"Belt stock available (Not posted &amp; central stock)" and its inventory cost column' : 'Physical Current Stock and the Inventory (Rs) column'} of the stock sheet. Tap a card, a grade bar or a department bar to see its list at the bottom; the Safety Stock tab has the full safety stock check.</div>
+        <div class="sbc-note" style="margin:-4px 0 12px">Belts due = belts whose next CBM (thickness sheet) has already passed or falls before the end of the 3rd / 6th / 8th month from now; the full belt length is counted against its New UMC (conveyor &rarr; UMC from the UMC finder sheet). Belts marked "Not Existing" or bucket conveyor (cover grade column of the thickness sheet) are left out. Total stock = stock sheet column "Total Stock (Current+PR/PO/DO/VMI)"; in store = total stock - (PR + PO/DO + SC + VMI). Tap a card, a grade bar or a department bar to see its list at the bottom; the Safety Stock tab has the full safety stock check.</div>
         <div class="sbc-grid2">
             <div class="glass-panel sbc-panel"><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><h3 style="margin:0;flex:1"><i class="fas fa-shield-halved"></i> Planned safety stock (m)</h3><button class="sbc-chip on" onclick="stkTab('sf')">Open Safety Stock view <i class="fas fa-arrow-right"></i></button></div><div class="sbc-note" style="margin:0 0 6px">Left bar = required (safety + planned consumption), right bar = available (in store + on order).</div><div class="sbc-chart" style="height:300px"><canvas id="stkChSfQo"></canvas></div></div>
             <div class="glass-panel sbc-panel"><h3><i class="fas fa-triangle-exclamation"></i> Safety deficit by UMC (m) - ${K.stock.filter(x => x.safeGap < 0 || x.b8 < 0 || x.b6 < 0 || x.b3 < 0).length} UMCs</h3><div class="sbc-note" style="margin:-4px 0 8px">Deficit = total stock (store + on order) less than safety stock + belts due. As on date ${T.below.length} &middot; 3 months ${T.short3.length} &middot; 6 months ${T.short6.length} &middot; 8 months ${T.short8.length} UMCs. Scroll inside the chart to see all.</div><div class="stk-scroll" id="stkBoxShortWrap"><div id="stkBoxShort" style="position:relative;height:300px"><canvas id="stkChShort"></canvas></div></div><div class="sbc-tap">Tap a bar to open the UMC</div></div>
@@ -6270,14 +6270,19 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         el('abpBody').innerHTML = '<div class="glass-panel sbc-panel" style="text-align:center;padding:40px"><i class="fas fa-spinner fa-spin"></i> Loading life tracking, stock, joints and thickness data...</div>';
         const set = fetch('./abp_settings.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
         Promise.all([getCsv('./abp_life.csv'), getCsv('./abp_consumables.csv'), set, getCsv('./stock.csv'), getCsv('./umc.csv'), getCsv('./patching.csv').catch(() => []), getCsv('./daily.csv').catch(() => []),
-            window.sbcData ? window.sbcData() : Promise.reject(new Error('SBC app not found')), window.stkData ? window.stkData() : Promise.reject(new Error('Stock app not found'))])
-            .then(([life, cons, S, stock, umc, pat, daily, D, K]) => { A.raw = { life, cons, S, stock, umc, pat, daily, D, K }; A.loaded = true; A.loading = false; build(); render(); })
+            window.sbcData ? window.sbcData() : Promise.reject(new Error('SBC app not found')), window.stkData ? window.stkData() : Promise.reject(new Error('Stock app not found')), getCsv('./abp_plan.csv').catch(() => [])])
+            .then(([life, cons, S, stock, umc, pat, daily, D, K, plan]) => { A.raw = { life, cons, S, stock, umc, pat, daily, D, K, plan }; A.loaded = true; A.loading = false; build(); render(); })
             .catch(e => { A.loading = false; el('abpBody').innerHTML = `<div class="glass-panel sbc-panel" style="padding:30px">Could not load the ABP data: ${esc(e.message || e)}. <button class="btn-slate" onclick="abpReload()">Try again</button></div>`; });
     }
 
     // ---------------- plan engine ----------------
     function build() {
-        const { life, cons, S: SET, stock, umc, pat, daily, D, K } = A.raw, T = D.S.thk, M = D.M, convUmc = (K && K.convUmc) || {};
+        const { life: life0, cons, S: SET, stock, umc, pat, daily, D, K, plan } = A.raw, T = D.S.thk, M = D.M, convUmc = (K && K.convUmc) || {};
+        // 24-Dec-26: the final FY'28 ABP (planned + unplanned belts, dates, UMC, rate, joint) comes from abp_plan.csv; the life tracking sheet only adds life details
+        const PL = {}; (plan || []).forEach(r => { const c = key(r.Conveyor); if (c) PL[c] = r; });
+        Object.defineProperty(PL, '__used', { value: new Set(), enumerable: false });
+        const usePlan = Object.keys(PL).length > 0, lifeKeys = new Set(life0.map(r => key(r.Conveyor)));
+        const life = life0.concat(usePlan ? Object.values(PL).filter(r => !lifeKeys.has(key(r.Conveyor))).map(r => ({ Conveyor: r.Conveyor, Dept: r.Dept, Section: r.Section, Grade: r.Grade, Length: r.Length, Width: r.Width, UMC: r.UMC })) : []);
         const today = new Date(); today.setHours(0, 0, 0, 0);
         const fy = SET.fy, F0 = new Date(2000 + fy - 1, 3, 1), F1 = new Date(2000 + fy, 2, 31), FYN = "FY'" + fy;
         // rates
@@ -6301,11 +6306,15 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         life.forEach(r => {
             const c = key(r.Conveyor); if (!c) return;
             const grade = String(r.Grade || '').trim().toUpperCase(), t = T[c] || null, dept = String(r.Dept || (t && t.dept) || '-').trim();
-            const base = { c, name: String(r.Conveyor).trim(), dept, sec: String(r.Section || '').trim(), cat: r.Category || '', grade };
-            if (skip.has(grade)) { excl.push(Object.assign(base, { why: grade ? 'Bucket / no belt grade (' + grade + ')' : 'No belt grade' })); return; }
-            if (!SET.includeSteelCord && (/STEEL/.test(grade) || /^5533/.test(String(r.UMC || '')))) { excl.push(Object.assign(base, { why: 'Steel cord - left out for now (fabric only)' })); return; }
-            if (t && /not\s*exist/i.test(t.grade || '')) { excl.push(Object.assign(base, { why: 'Not existing in thickness sheet' })); return; }
-            const L = num(r.Length) || (t ? t.len : 0), W = num(r.Width);
+            const pr = PL[c] || null;
+            const base = { c, name: String(r.Conveyor).trim(), dept: pr ? String(pr.Dept).trim() : dept, sec: String(r.Section || (pr && pr.Section) || '').trim(), cat: r.Category || '', grade, type: pr ? (String(pr.Type).trim() || 'Planned') : '', reason: pr ? [pr.Reason, pr.Remarks].filter(x => x && String(x).trim()).join(' - ') : '' };
+            if (usePlan && !pr) { excl.push(Object.assign(base, { why: "Not in the FY'" + fy + " ABP" })); return; }
+            if (pr) { if (PL.__used.has(c)) return; PL.__used.add(c); }
+            if (pr) { /* belt is in the final ABP: never left out */ }
+            else if (skip.has(grade)) { excl.push(Object.assign(base, { why: grade ? 'Bucket / no belt grade (' + grade + ')' : 'No belt grade' })); return; }
+            if (!pr && !SET.includeSteelCord && (/STEEL/.test(grade) || /^5533/.test(String(r.UMC || '')))) { excl.push(Object.assign(base, { why: 'Steel cord - left out for now (fabric only)' })); return; }
+            if (!pr && t && /not\s*exist/i.test(t.grade || '')) { excl.push(Object.assign(base, { why: 'Not existing in thickness sheet' })); return; }
+            const L = (pr && num(pr.Length)) || num(r.Length) || (t ? t.len : 0), W = num(r.Width) || (pr ? num(pr.Width) : 0);
             if (!L) { excl.push(Object.assign(base, { why: 'No belt length' })); return; }
             const Dt = [0, 1, 2, 3, 4, 5].map(k => pd(r['Rep' + k])), Rs = [0, 1, 2, 3, 4, 5].map(k => r['Reason' + k] || '');
             const lf = avgLife(Dt, Rs, today), last = Dt[0] || (t && t.lastRep) || null;
@@ -6317,7 +6326,8 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             // first replacement date: thickness CBM; average life only when there is no CBM
             let first = cbm || lifeAny, src = cbm ? 'Thickness CBM' : (lifeAny ? 'Average life (no CBM)' : '');
             const dates = [];
-            if (first) {
+            if (pr) { String(pr.Dates || '').split(';').map(pd).filter(Boolean).forEach(d => dates.push(d)); src = "FY'" + fy + ' ABP - ' + base.type + (base.type === 'Unplanned' ? ' (month set by severity / wear trend)' : ''); }
+            else if (first) {
                 if (planNow.has(c) && first < F0) { const r0 = first < today ? today : first; first = rep ? addD(r0, rep) : null; src = `In ${"FY'" + (fy - 1)} plan, next by average life`; }
                 else if (first < F0) { first = F0; src += ' - due before ' + FYN + ', put in April'; }
                 let d = first, k = 0; while (d && d <= F1 && k < 12) { if (d >= F0) dates.push(d); if (!rep) break; d = addD(d, rep); k++; }
@@ -6330,12 +6340,14 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             else if (/hot/i.test(dj)) { jt = 'Hot'; jsrc = 'Daily report'; } else if (/cold/i.test(dj)) { jt = 'Cold'; jsrc = 'Daily report'; }
             else if (pj && pj.hot) { jt = 'Hot'; jsrc = 'Patching sheet (equal hot / cold)'; }
             else { jt = 'Cold'; jsrc = 'Not recorded - taken as cold'; }
+            if (pr && /^(hot|cold)$/i.test(String(pr.Joint || '').trim())) { jt = /hot/i.test(pr.Joint) ? 'Hot' : 'Cold'; jsrc = "FY'" + fy + ' ABP'; }
             // UMC = 'UMC as per New QAP' (UMC finder / stock sheet installed location); the Life Tracking Sheet UMC only if that is missing
             const uL = String(r.UMC || '').trim().toUpperCase(), uN = convUmc[c] || convUmc[c + 'CONVEYOR'] || convUmc[c.replace(/CONVEYOR$/, '')] || convUmc[c.replace('CQD', 'CDQ')] || '',   // names differ slightly between sheets (BOOM / BOOM Conveyor, CQD / CDQ)
-                   u = /^\d{4}[A-Z]\d{4}$/.test(uN) ? uN : (umcRate[uL] !== undefined ? uL : ''), uOk = !!u;
+                   uP = pr ? String(pr.UMC || '').trim().toUpperCase() : '',
+                   u = /^\d{4}[A-Z]\d{4}$/.test(uP) ? uP : /^\d{4}[A-Z]\d{4}$/.test(uN) ? uN : (umcRate[uL] !== undefined ? uL : ''), uOk = !!u;
             const roll = jt === 'Steel cord' ? SET.rollSteelCord : (uOk && SET.roll[u]) || SET.rollDefault;
-            const joints = Math.max(1, Math.ceil(L / roll));
-            const rate = (uOk && umcRate[u]) || convRate[c] || 0;
+            const joints = (pr && num(pr.JointsPerChange)) || Math.max(1, Math.ceil(L / roll));
+            const rate = (pr && num(pr.Rate)) || (uOk && umcRate[u]) || convRate[c] || 0;
             const kg = grpOf(SET.kitGroup, grade) || 'SAR', sg = grpOf(SET.coldSolution, grade) || 'TBS3001';
             const lines = [];   // consumables per replacement: [code, qty]
             if (jt === 'Hot') lines.push([SET.kitUmc[kg], joints]);
@@ -6344,7 +6356,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             else if (jt === 'Super screw') lines.push([SET.superScrewUmc, joints * W / 1000]);
             const consCost = lines.reduce((s, [code, q]) => s + q * ((item[code] || {}).rate || 0), 0);
             const svc = joints * W * ((SET.serviceRatePerMmWidth || {})[jt] || 0);
-            const o = Object.assign(base, { L, W, umc: uOk ? u : '-', spec: umcSpec[u] || '', rate, rateSrc: uOk && umcRate[u] ? 'Stock sheet' : (convRate[c] ? 'Cost sheet (conveyor)' : 'No rate'), jt, jsrc, roll, joints, kg, sg,
+            const o = Object.assign(base, { L, W, umc: uOk ? u : '-', spec: umcSpec[u] || '', rate, rateSrc: pr && num(pr.Rate) ? "FY'" + fy + ' ABP' : uOk && umcRate[u] ? 'Stock sheet' : (convRate[c] ? 'Cost sheet (conveyor)' : 'No rate'), jt, jsrc, roll, joints, kg, sg,
                 last, lf, cbm, lifeNext, diff, rep, src, dates, lines, consCost, svc, times: dates.length,
                 m: dates.length * L, beltCost: dates.length * L * rate, jn: dates.length * joints, cons: dates.length * consCost, svcT: dates.length * svc });
             o.total = o.beltCost + o.cons + o.svcT; rows.push(o);
@@ -6356,7 +6368,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             act.m[x.mi] += x.m; act.cost[x.mi] += x.m * rt; const dp = x.dept || (r && r.dept) || '-'; act.dept[dp] = act.dept[dp] || { m: 0, cost: 0 }; act.dept[dp].m += x.m; act.dept[dp].cost += x.m * rt; });
         (D.S.daily || []).filter(x => x.fy === fy && x.date && x.joint).forEach(x => { const t = /steel/i.test(x.joint) ? 'Steel cord' : /screw/i.test(x.joint) ? 'Super screw' : /hot/i.test(x.joint) ? 'Hot' : 'Cold'; act.j[t][(x.date.getMonth() + 9) % 12]++; });
         const lastMi = today >= F0 ? Math.min(11, (today.getFullYear() - F0.getFullYear()) * 12 + today.getMonth() - 3) : -1;
-        A.P = { SET, fy, FYN, F0, F1, today, rows, excl, ev, item, act, lastMi, umcRate };
+        A.P = { SET, fy, FYN, F0, F1, today, rows, excl, ev, item, act, lastMi, umcRate, usePlan, K };
         aggregate();
     }
     function aggregate() {
@@ -6388,10 +6400,10 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
 
     function render() {
         if (!A.loaded) return;
-        const P = A.P, tabs = [['ov', 'Overview'], ['bp', 'Belt plan'], ['cs', 'Joints & consumables'], ['lc', 'Life check'], ['pa', 'Plan vs actual'], ['as', 'Assumptions']];
+        const P = A.P, tabs = [['ov', 'Overview'], ['bp', 'Belt plan'], ['cs', 'Joints & consumables'], ['ct', 'Central RTG stock'], ['lc', 'Life check'], ['pa', 'Plan vs actual'], ['as', 'Assumptions']];
         el('abpTitle').innerHTML = `<i class="fas fa-clipboard-list" style="color:#a78bfa"></i> ABP RTG - ${P.FYN}${P.SET.includeSteelCord ? '' : ' (fabric)'}`;
         let h = `<div id="abpTabs" style="margin:0 0 12px">${tabs.map(([k, l]) => `<button class="sbc-chip ${A.tab === k ? 'on' : ''}" onclick="abpTab('${k}')">${l}</button>`).join('')}</div>`;
-        h += { ov: ovTab, bp: bpTab, cs: csTab, lc: lcTab, pa: paTab, as: asTab }[A.tab]();
+        h += { ov: ovTab, bp: bpTab, cs: csTab, ct: ctTab, lc: lcTab, pa: paTab, as: asTab }[A.tab]();
         Object.values(A.charts).forEach(c => { try { c.destroy(); } catch (e) { } }); A.charts = {};
         el('abpBody').innerHTML = h; drawCharts();
     }
@@ -6399,6 +6411,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         const P = A.P, t = P.tot, rep = P.rows.filter(r => r.times > 1);
         let h = `<div class="sbc-kpis">${kpi(fm(t.m) + ' m', 'Belt consumption', t.n + ' replacements on ' + P.rows.filter(r => r.times).length + ' conveyors')}
             ${kpi('Rs ' + cr(t.belt) + ' Cr', 'Belt cost', 'metres x UMC rate')}
+            ${P.usePlan ? ['Planned', 'Unplanned'].map(ty => { const e = P.ev.filter(x => x.r.type === ty); return kpi('Rs ' + cr(e.reduce((s, x) => s + x.r.L * x.r.rate, 0)) + ' Cr', ty + ' belts', P.rows.filter(r => r.type === ty && r.times).length + ' belts &middot; ' + e.length + ' replacements &middot; ' + fm(e.reduce((s, x) => s + x.r.L, 0)) + ' m', ty === 'Unplanned' ? 'sbc-y' : ''); }).join('') : ''}
             ${kpi(fm(t.j.Hot + t.j.Cold + t.j['Steel cord'] + t.j['Super screw']), 'Joints', `Hot ${fm(t.j.Hot)} &middot; Cold ${fm(t.j.Cold)} &middot; Steel cord ${fm(t.j['Steel cord'])}${t.j['Super screw'] ? ' &middot; Super screw ' + fm(t.j['Super screw']) : ''}`)}
             ${kpi('Rs ' + cr(t.cons) + ' Cr', 'Jointing consumables', 'kits, cold solution, hardener')}
             ${kpi('Rs ' + cr(t.svc) + ' Cr', 'Jointing service', 'vendor rate per mm width')}
@@ -6416,17 +6429,17 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     }
     function bpRows() {
         const P = A.P, q = String(A.q || '').trim().toUpperCase();
-        const L = P.rows.filter(r => (!A.dept || r.dept === A.dept) && (!q || (r.name + ' ' + r.umc + ' ' + r.grade + ' ' + r.sec).toUpperCase().includes(q))).sort((a, b) => b.times - a.times || (a.dates[0] || 9e15) - (b.dates[0] || 9e15));
-        return L.map(r => `<tr><td><b>${esc(r.name)}</b><br><small class="stk-sub">${esc(r.dept)} &middot; ${esc(r.sec)}</small></td><td>${esc(r.grade)}</td><td>${esc(r.umc)}</td><td>${fm(r.L)}</td><td>${fm(r.W)}</td>
+        const L = P.rows.filter(r => (!A.dept || r.dept === A.dept) && (!q || (r.name + ' ' + r.umc + ' ' + r.grade + ' ' + r.sec + ' ' + r.type + ' ' + r.reason).toUpperCase().includes(q))).sort((a, b) => b.times - a.times || (a.dates[0] || 9e15) - (b.dates[0] || 9e15));
+        return L.map(r => `<tr><td><b>${esc(r.name)}</b><br><small class="stk-sub">${esc(r.dept)} &middot; ${esc(r.sec)}</small></td><td class="${r.type === 'Unplanned' ? 'sbc-y' : ''}" style="white-space:normal;min-width:110px">${esc(r.type || '-')}${r.reason ? `<br><small class="stk-sub">${esc(r.reason)}</small>` : ''}</td><td>${esc(r.grade)}</td><td>${esc(r.umc)}</td><td>${fm(r.L)}</td><td>${fm(r.W)}</td>
             <td>${r.jt}<br><small class="stk-sub">${esc(r.jsrc)}</small></td><td>${fm(r.roll)}</td><td>${r.joints}</td><td>${dstr(r.last)}</td><td>${lifeText(r.lf.days)}<br><small class="stk-sub">${r.lf.n} dates</small></td>
             <td>${dstr(r.cbm)}</td><td>${dstr(r.lifeNext)}</td><td class="${r.diff !== null && Math.abs(r.diff) > P.SET.mismatchDays ? 'sbc-r' : ''}">${r.diff === null ? '-' : (r.diff > 0 ? '+' : '') + r.diff}</td>
             <td style="text-align:left;white-space:normal;min-width:190px">${r.dates.length ? r.dates.map(dstr).join(', ') : '<span class="stk-sub">Not due</span>'}<small class="stk-sub">${esc(r.src)}</small></td><td class="${r.times > 1 ? 'sbc-y' : ''}"><b>${r.times}</b></td>
-            <td>${fm(r.m)}</td><td>${lk(r.beltCost)}</td><td>${fm(r.jn)}</td><td>${lk(r.cons)}</td><td>${lk(r.svcT)}</td><td><b>${lk(r.total)}</b></td></tr>`).join('') || '<tr><td colspan="21" style="text-align:center">No belt</td></tr>';
+            <td>${fm(r.m)}</td><td>${lk(r.beltCost)}</td><td>${fm(r.jn)}</td><td>${lk(r.cons)}</td><td>${lk(r.svcT)}</td><td><b>${lk(r.total)}</b></td></tr>`).join('') || '<tr><td colspan="22" style="text-align:center">No belt</td></tr>';
     }
     function bpTab() {
         const P = A.P, ds = Object.keys(P.rows.reduce((o, r) => (o[r.dept] = 1, o), {})).sort();
         return panel('<i class="fas fa-list"></i> Belt-wise plan', `<div style="margin-bottom:8px">${ds.map(d => `<button class="sbc-chip ${A.dept === d ? 'on' : ''}" onclick="abpDept('${esc(d)}')">${esc(d)}</button>`).join('')}</div>
-            <div class="sbc-tablewrap" style="max-height:70vh;overflow:auto"><table class="sbc-table"><thead><tr><th>Conveyor</th><th>Grade</th><th>UMC</th><th>Length (m)</th><th>Width (mm)</th><th>Joint</th><th>Roll (m)</th><th>Joints / change</th><th>Last change</th><th>Average life</th><th>Thickness CBM</th><th>Life due date</th><th>CBM - life (days)</th><th>${P.FYN} change dates</th><th>Times</th><th>Metres</th><th>Belt (Rs L)</th><th>Joints</th><th>Consumables (Rs L)</th><th>Service (Rs L)</th><th>Total (Rs L)</th></tr></thead><tbody id="abpBpBody">${bpRows()}</tbody></table></div>`,
+            <div class="sbc-tablewrap" style="max-height:70vh;overflow:auto"><table class="sbc-table"><thead><tr><th>Conveyor</th><th>Planned / Unplanned</th><th>Grade</th><th>UMC</th><th>Length (m)</th><th>Width (mm)</th><th>Joint</th><th>Roll (m)</th><th>Joints / change</th><th>Last change</th><th>Average life</th><th>Thickness CBM</th><th>Life due date</th><th>CBM - life (days)</th><th>${P.FYN} change dates</th><th>Times</th><th>Metres</th><th>Belt (Rs L)</th><th>Joints</th><th>Consumables (Rs L)</th><th>Service (Rs L)</th><th>Total (Rs L)</th></tr></thead><tbody id="abpBpBody">${bpRows()}</tbody></table></div>`,
             `Sorted by belts changed most often, then by date. Joints per change = belt length / roll length, rounded up (a belt shorter than one roll still needs 1 joint).`);
     }
     function csTab() {
@@ -6442,6 +6455,20 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             P.JT.filter(j => t.j[j]).map(j => `<tr><td>${j}</td><td>${sv[j] || 0}</td><td>${fm(t.j[j])}</td><td>${lk(P.ev.filter(e => e.r.jt === j).reduce((s, e) => s + e.r.svc, 0))}</td></tr>`).join(''), `<tr class="tot"><td>Total</td><td></td><td>${fm(P.JT.reduce((s, j) => s + t.j[j], 0))}</td><td>${lk(t.svc)}</td></tr>`));
         h += panel('<i class="fas fa-industry"></i> Joints by department', tbl(`<thead><tr><th>Department</th>${P.JT.map(j => `<th>${j}</th>`).join('')}<th>Consumables (Rs L)</th><th>Service (Rs L)</th></tr></thead>`,
             P.depts.map(d => `<tr><td>${esc(d)}</td>${P.JT.map(j => `<td>${fm(P.dep[d].j[j])}</td>`).join('')}<td>${lk(P.dep[d].cons)}</td><td>${lk(P.dep[d].svc)}</td></tr>`).join(''), `<tr class="tot"><td>Total</td>${P.JT.map(j => `<td>${fm(t.j[j])}</td>`).join('')}<td>${lk(t.cons)}</td><td>${lk(t.svc)}</td></tr>`));
+        return h;
+    }
+    // stock left with central RTG after charge-out = stock sheet column 'Belt Stock available (Not Posted & Central Stock)'
+    function ctTab() {
+        const P = A.P, K = P.K || {}, need = {};
+        P.ev.forEach(e => { const u = e.r.umc; if (/^\d{4}[A-Z]\d{4}$/.test(u)) need[u] = (need[u] || 0) + e.r.L; });
+        if (!K.hasCentral) return panel('<i class="fas fa-warehouse"></i> Central RTG stock', '<div class="sbc-note">The stock sheet does not have the column "Belt Stock available (Not Posted &amp; Central Stock)".</div>');
+        const L = (K.stock || []).filter(x => x.central > 0 || need[x.umc]).sort((a, b) => b.vCentral - a.vCentral || (need[b.umc] || 0) - (need[a.umc] || 0));
+        const tm = L.reduce((s, x) => s + x.central, 0), tv = L.reduce((s, x) => s + x.vCentral, 0), withS = L.filter(x => x.central > 0);
+        let h = `<div class="sbc-kpis">${kpi(fm(tm) + ' m', 'Stock with central RTG', withS.length + ' UMCs')}${kpi('Rs ' + cr(tv) + ' Cr', 'Value of central RTG stock', 'from the stock sheet cost column')}${kpi(fm(Object.values(need).reduce((s, v) => s + v, 0)) + ' m', P.FYN + ' ABP requirement', 'all UMCs, planned + unplanned')}</div>`;
+        h += panel('<i class="fas fa-warehouse"></i> Belts available with central RTG (left with us after charge-out)', tbl(`<thead><tr><th>UMC (New QAP)</th><th>Specification</th><th>Grade</th><th>Unit rate (Rs/m)</th><th>Central RTG stock (m)</th><th>Value (Rs L)</th><th>${P.FYN} ABP requirement (m)</th><th>Central stock - requirement (m)</th></tr></thead>`,
+            L.map(x => { const n = need[x.umc] || 0, b = x.central - n; return `<tr><td><b>${esc(x.umc)}</b></td><td style="text-align:left">${esc(x.spec)}</td><td>${esc(x.grade)}</td><td>${fm(x.rate)}</td><td><b>${x.central ? fm(x.central) : '-'}</b></td><td>${x.vCentral ? lk(x.vCentral) : '-'}</td><td>${n ? fm(n) : '-'}</td><td class="${b < 0 ? 'sbc-r' : 'sbc-g'}">${b < 0 ? '-' + fm(-b) : '+' + fm(b)}</td></tr>`; }).join(''),
+            `<tr class="tot"><td>Total (${L.length})</td><td></td><td></td><td></td><td>${fm(tm)}</td><td>${lk(tv)}</td><td>${fm(L.reduce((s, x) => s + (need[x.umc] || 0), 0))}</td><td></td></tr>`),
+            'Central RTG stock = stock sheet column "Belt Stock available (Not Posted &amp; Central Stock)", value = "Inventory Cost of Belt available (Not Posted &amp; Central Stock)". Requirement = ' + P.FYN + ' ABP metres of that UMC.');
         return h;
     }
     function lcTab() {
