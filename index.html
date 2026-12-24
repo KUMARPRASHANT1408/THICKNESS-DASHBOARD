@@ -3967,7 +3967,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         h += `<div class="glass-panel sbc-panel" id="card-sbcMain"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;"><h3 style="margin:0;flex:1;">${TITLES.sbcMain}</h3><button class="sbc-chip sbc-png" onclick="sbcPng('sbcMain')" title="Download PNG"><i class="fas fa-image"></i> PNG</button>
             <button class="sbc-chip ${S.mode === 'sbc' ? 'on' : ''}" onclick="sbcSetMode('sbc')">SBC</button><button class="sbc-chip ${S.mode === 'm' ? 'on' : ''}" onclick="sbcSetMode('m')">Metres</button></div>
             <div class="sbc-chart"><canvas id="sbcMain"></canvas></div>
-            <div class="sbc-note">Bar colour: <span class="sbc-g">green</span> &le;80% of target, <span class="sbc-y">yellow</span> 80-100%, <span class="sbc-r">red</span> &gt;100% ${fy === 27 ? '(monthly target)' : '(annual target / 12)'}. Cumulative line and annual target on right axis. <span style="color:var(--teal)"><i class="fas fa-hand-pointer"></i> Tap a month bar to see which conveyors consumed belt that month.</span></div></div>`;
+            <div class="sbc-note">Bar colour: <span class="sbc-g">green</span> &le;80% of target, <span class="sbc-y">yellow</span> 80-100%, <span class="sbc-r">red</span> &gt;100% ${fy === 27 ? '(monthly target)' : '(annual target / 12)'}. Cumulative line, cumulative target and annual target on right axis. <span style="color:var(--teal)"><i class="fas fa-hand-pointer"></i> Tap a month bar to see which conveyors consumed belt that month.</span></div></div>`;
         // ---- Department table: Target / Consumed / Balance / Forecast / Push ----
         if (M.abp.length) {
             const pm = M.planM, ln = a => a.len, s = M.sum;
@@ -4141,6 +4141,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             { type: 'bar', label: S.mode === 'sbc' ? 'Monthly SBC' : 'Monthly metres', data, backgroundColor: cols, yAxisID: 'y', order: 3 },
             { type: 'line', label: 'Monthly target', data: mt.map(v => v * (S.mode === 'sbc' ? 1 : TOTAL_KM)), borderColor: '#38bdf8', borderDash: [5, 4], pointRadius: 2, stepped: true, yAxisID: 'y', order: 2, hidden: false },
             { type: 'line', label: 'Cumulative', data: cum, borderColor: c.text, backgroundColor: c.text, pointRadius: 3, tension: 0.2, yAxisID: 'y1', order: 1 },
+            { type: 'line', label: 'Cumulative target', data: mt.map((v, i) => mt.slice(0, i + 1).reduce((a, b) => a + b, 0) * (S.mode === 'sbc' ? 1 : TOTAL_KM)), borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderDash: [3, 3], pointRadius: 2, tension: 0, yAxisID: 'y1', order: 1 },
             { type: 'line', label: `Annual target (${S.mode === 'sbc' ? T : fmt(T * TOTAL_KM)})`, data: Array(12).fill(T * (S.mode === 'sbc' ? 1 : TOTAL_KM)), borderColor: RED, borderDash: [8, 4], pointRadius: 0, yAxisID: 'y1', order: 0 }] },
             options: { responsive: true, maintainAspectRatio: false, onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; }, onClick: (e, els) => { if (!els.length) return; const i = els[0].index; if (i > st.last) return; S.from = 'card-sbcMain'; sbcShow('mon:' + i); }, plugins: { legend: { labels: { color: c.tick } } }, scales: { x: { ticks: { color: c.tick }, grid: { color: c.grid } }, y: { beginAtZero: true, ticks: { color: c.tick }, grid: { color: c.grid }, title: { display: true, text: S.mode === 'sbc' ? 'Monthly m/km' : 'Monthly m', color: c.tick } }, y1: { beginAtZero: true, position: 'right', ticks: { color: c.tick }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Cumulative', color: c.tick } } } } });
     }
@@ -5074,7 +5075,10 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     }
 
     // ---------------- data ----------------
-    function build(stock, uf, thk) {
+    function build(stock, uf, thk, ss) {
+        // 24-Dec-26: safety stock per UMC = SAP safety stock list sent by the user (stock_safety.csv, 12,515 m); a UMC not in the list has no safety stock
+        const SS = {}; (ss || []).forEach(r => { const u = key(r.UMC); if (u) SS[u] = num(r.SafetyStock_m); });
+        K.ssFile = Object.keys(SS).length > 0;
         // stock sheet: headers carry odd characters, so columns are found by a cleaned name
         const H = Object.keys(stock[0] || {});
         const find = (...res) => { for (const re of res) { const h = H.find(x => re.test(nh(x))); if (h) return h; } return null; };
@@ -5096,7 +5100,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
                 old: blank(g(r, C.old)), oldItem: blank(g(r, C.oldItem)), arcF: blank(g(r, C.arcF)), arcO: blank(g(r, C.arcO)), vmiF: blank(g(r, C.vmiF)), vmiO: blank(g(r, C.vmiO)),
                 sup: blank(g(r, C.sup)), loc: blank(g(r, C.loc)), iq: num(g(r, C.iq)), il: num(g(r, C.il)), longest: num(g(r, C.longest)),
                 phys: num(g(r, C.phys)), graph: num(g(r, C.graph)), vmi: num(g(r, C.vmi)), sc: num(g(r, C.sc)), pr: num(g(r, C.pr)), po: num(g(r, C.po)),
-                safety: num(g(r, C.safety)), cons6: num(g(r, C.cons6)), rop: num(g(r, C.rop)), roq: num(g(r, C.roq)), rem: blank(g(r, C.rem)), reqLen: blank(g(r, C.reqLen)),
+                sheetSafety: num(g(r, C.safety)), safety: K.ssFile ? (SS[u] || 0) : num(g(r, C.safety)), cons6: num(g(r, C.cons6)), rop: num(g(r, C.rop)), roq: num(g(r, C.roq)), rem: blank(g(r, C.rem)), reqLen: blank(g(r, C.reqLen)),
                 depts: deptCols.map(d => ({ d: d.label, n: num(r[d.n]), l: d.l ? num(r[d.l]) : 0 })).filter(d => d.n || d.l)
             };
             o.total = num(g(r, C.total)) || (o.phys + o.graph + o.vmi + o.sc + o.pr + o.po);
@@ -5160,7 +5164,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             const n = K.need[s.umc] || { m3: 0, m6: 0, m8: 0, over: 0, belts: [] };
             s.n3 = n.m3; s.n6 = n.m6; s.n8 = n.m8; s.over = n.over;
             s.b3 = Math.round(s.total - s.safety - s.n3); s.b6 = Math.round(s.total - s.safety - s.n6); s.b8 = Math.round(s.total - s.safety - s.n8);     // ONE RULE everywhere (24-Nov): total stock (store + on order) - (safety + belts due); negative = deficit, same as the Safety Stock tab
-            s.safeGap = Math.round(s.total - s.safety); s.belowSafe = s.safeGap < 0;   // deficit as on date (total stock below safety stock)
+            s.safeGap = Math.round(s.total - s.safety - s.over); s.belowSafe = s.safeGap < 0;   // deficit as on date = total stock below safety stock + belts already due (CBM passed) - same as the Safety Stock tab 'As on date'
             s.zero = s.phys <= 0;
             s.defT = Math.max(0, s.safety - s.total); s.defP = Math.max(0, s.safety - s.phys);                 // safety stock deficit today
             s.def6T = Math.max(0, s.safety - (s.total - s.n6)); s.def6P = Math.max(0, s.safety - (s.phys - s.n6)); // deficit after the next 6 months of replacements
@@ -5303,10 +5307,10 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     function load() {
         if (K.loading) return; K.loading = true;
         el('stkLoading').style.display = 'block'; el('stkLoading').innerText = 'Loading stock data...';
-        Promise.all([get('./stock.csv'), get('./umcf.csv'), get('./data.csv')]).then(([st, uf, thk]) => {
+        Promise.all([get('./stock.csv'), get('./umcf.csv'), get('./data.csv'), get('./stock_safety.csv')]).then(([st, uf, thk, ss]) => {
             K.loading = false;
             if (!st.length || !uf.length) { el('stkLoading').innerText = 'Stock or UMC sheet not found. Check the Google Sheet / GitHub sync.'; return; }
-            build(st, uf, thk); applyNotes();
+            build(st, uf, thk, ss); applyNotes();
             el('stkLoading').style.display = 'none';
             render();
             loadNotes().then(() => render());
@@ -5316,7 +5320,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     // stock + UMC finder data for other apps (ABP RTG): conveyor -> UMC as per New QAP, without opening the Stock app
     window.stkData = function () {
         if (K.loaded) return Promise.resolve(K);
-        return Promise.all([get('./stock.csv'), get('./umcf.csv'), get('./data.csv')]).then(([st, uf, thk]) => { if (!K.loaded) { build(st, uf, thk); applyNotes(); } return K; });
+        return Promise.all([get('./stock.csv'), get('./umcf.csv'), get('./data.csv'), get('./stock_safety.csv')]).then(([st, uf, thk, ss]) => { if (!K.loaded) { build(st, uf, thk, ss); applyNotes(); } return K; });
     };
     window.stkTab = function (t) { K.tab = t; render(); el('stkScreen').scrollTop = 0; };
 
@@ -5443,7 +5447,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             <button class="sbc-chip ${N.P ? '' : 'on'}" onclick="stkPb('total')">Total stock</button><button class="sbc-chip ${N.P ? 'on' : ''}" onclick="stkPb('phys')">Physical only</button></div>
             <div class="stk-safe"><div class="stk-pie"><canvas id="stkChSafe"></canvas></div>
             <div class="sbc-tablewrap" style="flex:1;min-width:250px"><table class="sbc-table stk-table stk-flow" data-tf-skip="1"><thead><tr><th style="text-align:left">Safety stock check</th><th>Metres</th><th>Rs crore</th></tr></thead><tbody>
-            ${row('1. Safety stock to maintain (@20% or longest belt)', fm(N.S), cr(N.SV))}
+            ${row('1. Safety stock to maintain (SAP safety stock)', fm(N.S), cr(N.SV))}
             ${row('2. ' + lbl + ' today', fm(N.ST), cr(N.STV))}
             ${row('<b>Today: safety stock deficit</b> - ' + N.def.length + ' UMCs below safety', fm(N.dM), cr(N.dV), 'sbc-r', "stkOv('safe:def')")}
             ${row('3. Belt replacement plan, next 6 months (up to ' + dstr(K.h.h6) + ')', fm(N.N6), cr(N.N6V))}
@@ -5456,16 +5460,16 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     // ---------------- SAFETY STOCK VIEW (20-Nov-2026) ----------------
     // Required in TSM (h) = safety stock + planned consumption (belts due up to h); Have = in store (available) + on order (PO/DO, PR, SC, VMI)
     const SFH = [['0', 'As on date'], ['3', 'Next 3 months'], ['6', 'Next 6 months'], ['8', 'Next 8 months']];
-    const sfPlan = (x, h) => h === '0' ? 0 : x['n' + h];
-    const sfHave = x => x.phys + x.order;
+    const sfPlan = (x, h) => h === '0' ? x.over : x['n' + h];   // as on date = belts whose CBM has already passed
+    const sfHave = x => x.total;   // = in store (incl. graphene) + on order, same as every other card
     const sfBal = (x, h) => sfHave(x) - (x.safety + sfPlan(x, h));
     const sfEnd = h => h === '0' ? 'today' : 'up to ' + dstr(K.h['h' + h]);
     function sfTot(h) {
         const S = K.stock, sum = f => S.reduce((a, x) => a + f(x), 0);
         const def = S.filter(x => sfBal(x, h) < -0.5), ovr = S.filter(x => sfBal(x, h) > 0.5), zero = S.filter(x => Math.abs(sfBal(x, h)) <= 0.5);
         return {
-            safety: sum(x => x.safety), plan: sum(x => sfPlan(x, h)), store: sum(x => x.phys), order: sum(x => x.order),
-            vSafety: sum(x => x.safety * x.rate), vPlan: sum(x => sfPlan(x, h) * x.rate), vStore: sum(x => x.vPhys), vOrder: sum(x => x.vOrder),
+            safety: sum(x => x.safety), plan: sum(x => sfPlan(x, h)), store: sum(x => x.phys + x.graph), order: sum(x => x.order),
+            vSafety: sum(x => x.safety * x.rate), vPlan: sum(x => sfPlan(x, h) * x.rate), vStore: sum(x => x.vPhys + x.vGraph), vOrder: sum(x => x.vOrder),
             def, ovr, zero, defM: def.reduce((a, x) => a - sfBal(x, h), 0), defV: def.reduce((a, x) => a - sfBal(x, h) * x.rate, 0),
             ovrM: ovr.reduce((a, x) => a + sfBal(x, h), 0), ovrV: ovr.reduce((a, x) => a + sfBal(x, h) * x.rate, 0)
         };
@@ -5716,7 +5720,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             ['1. Pushed - planned:', `${pFY} ABP belts pushed to next FY in the SBC app (field decision, edge wear, high wear watch, long B/C, CBM Jan-Mar).`],
             ['2. Pushed - unplanned:', `Belts not in the ${pFY} ABP whose CBM falls by 31-Mar; the SBC app keeps them out of ${pFY}.`],
             [`3. CBM due in ${FYN}:`, `Belts whose next CBM in the thickness sheet falls between 01-Apr-${yy(nf - 1)} and 31-Mar-${yy(nf)}, full belt length.`],
-            ['4. Safety stock:', 'Stock sheet column Safety Stock (20% or longest belt), for every UMC incl. zero-stock UMCs. Shared between departments by installed belt length of that UMC.'],
+            ['4. Safety stock:', 'SAP safety stock list per UMC (stock_safety.csv, given by RTG); a UMC not in the list has no safety stock. Shared between departments by installed belt length of that UMC.'],
             ['5. Net to procure:', `Requirement less stock expected on 01-Apr-${yy(nf - 1)} = today's total stock (store + on order) less the ${pFY} plan still to be used. UMCs not in the stock sheet are not netted.`],
             ['6. Left out:', `Steel cord belts (${nSteel} belts, ${Math.round(mSteel).toLocaleString('en-IN')} m), bucket conveyors, ${nNotEx} Not Existing belts, belts still to be replaced in ${pFY} (their new belt will not be due) and belts whose thickness sheet still shows the old belt.`],
             ['7. Cost:', 'UMC rate x metres (cost sheet rate of the conveyor, else stock sheet unit rate). Safety stock cost = stock sheet unit rate x safety stock.'],
@@ -5810,7 +5814,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             ${kpi('Rs ' + cr(T.vOrder) + ' Cr', '2. Coming (on order)', fm(T.order) + ' m: PO/DO ' + fm(T.po) + ' m &middot; PR ' + fm(T.pr) + ' m' + (T.sc ? ' &middot; SC ' + fm(T.sc) + ' m' : '') + (T.vmi ? ' &middot; VMI ' + fm(T.vmi) + ' m' : '') + ' &middot; ' + K.stock.filter(x => x.order > 0).length + ' UMCs &middot; tap for list', K.ov === 'order' ? 'stk-on-k' : '', "stkOv('order')")}
             ${kpi('Rs ' + cr(T.vPhys + T.vGraph + T.vOrder) + ' Cr', 'Total stock (current + PR/PO/DO) = 1 + 2' + (T.graph ? ' + graphene' : ''), fm(T.total) + ' m &middot; ' + T.n + ' UMCs', '', "stkGo('all')")}
             ${kpi(T.zero.length + ' UMCs', 'Zero physical stock', 'Nothing in store &middot; ' + T.zero.filter(x => x.order > 0).length + ' of them on order &middot; tap for list', T.zero.length ? 'sbc-r' : 'sbc-g', "stkOv('zero')")}
-            ${kpi(T.below.length + ' UMCs', 'Safety deficit as on date', 'Total stock below safety stock &middot; ' + fm(T.belowM) + ' m &middot; Rs ' + cr(T.belowV) + ' Cr &middot; tap for list', T.below.length ? 'sbc-r' : 'sbc-g', "stkGo('below')")}
+            ${kpi(T.below.length + ' UMCs', 'Safety deficit as on date', 'Total stock below safety stock + belts already due &middot; ' + fm(T.belowM) + ' m &middot; Rs ' + cr(T.belowV) + ' Cr &middot; tap for list', T.below.length ? 'sbc-r' : 'sbc-g', "stkGo('below')")}
             ${kpi(fm(T.n3) + ' m', 'Belts due in 3 months', 'Up to ' + dstr(K.h.h3) + ' &middot; ' + T.short3.length + ' UMCs in safety deficit (' + fm(sh(T.short3, 'b3')) + ' m, Rs ' + cr(shv(T.short3, 'b3')) + ' Cr)', T.short3.length ? 'sbc-y' : '', "stkGo('s3')")}
             ${kpi(fm(T.n6) + ' m', 'Belts due in 6 months', 'Up to ' + dstr(K.h.h6) + ' &middot; ' + T.short6.length + ' UMCs in safety deficit (' + fm(sh(T.short6, 'b6')) + ' m, Rs ' + cr(shv(T.short6, 'b6')) + ' Cr)', T.short6.length ? 'sbc-y' : '', "stkGo('s6')")}
             ${kpi(fm(T.n8) + ' m', 'Belts due in 8 months', 'Up to ' + dstr(K.h.h8) + ' &middot; ' + T.short8.length + ' UMCs in safety deficit (' + fm(sh(T.short8, 'b8')) + ' m, Rs ' + cr(shv(T.short8, 'b8')) + ' Cr)', T.short8.length ? 'sbc-y' : '', "stkGo('s8')")}
@@ -6077,7 +6081,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             if (T.graph) rows.push(R('Graphene Stock', '', km(T.graph), crs(T.vGraph)));
             rows.push(R('PR', '', km(sum(S, 'pr')), crs(sum(S, x => x.pr * x.rate))), R('PO / DO', '', km(sum(S, 'po')), crs(sum(S, x => x.po * x.rate))), R('VMI', '', km(sum(S, 'vmi')), crs(sum(S, x => x.vmi * x.rate))));
             if (sum(S, 'sc')) rows.push(R('SC', '', km(sum(S, 'sc')), crs(sum(S, x => x.sc * x.rate))));
-            rows.push(R('Inventory', '', km(T.phys), crs(T.vPhys)), R('Safety Stock (@20% or longest belt)', '', km(T.safety), crs(sum(S, x => x.safety * x.rate))), R('Belt replacement Plan in next 3 Months', d3.length, km(sum(d3, o => o.b.len)), crs(sum(d3, o => o.b.len * o.x.rate))), R('Belt replacement Plan in next 6 Months', d6.length, km(sum(d6, o => o.b.len)), crs(sum(d6, o => o.b.len * o.x.rate))), R('Safety Stock Deficit today (UMC-wise)', SN.def.length, km(SN.dM), crs(SN.dV)), R('Safety Stock Deficit after next 6 Months (UMC-wise)', SN.d6.length, km(SN.d6M), crs(SN.d6V)));
+            rows.push(R('Inventory', '', km(T.phys), crs(T.vPhys)), R('Safety Stock (SAP)', '', km(T.safety), crs(sum(S, x => x.safety * x.rate))), R('Belt replacement Plan in next 3 Months', d3.length, km(sum(d3, o => o.b.len)), crs(sum(d3, o => o.b.len * o.x.rate))), R('Belt replacement Plan in next 6 Months', d6.length, km(sum(d6, o => o.b.len)), crs(sum(d6, o => o.b.len * o.x.rate))), R('Safety Stock Deficit today (UMC-wise)', SN.def.length, km(SN.dM), crs(SN.dV)), R('Safety Stock Deficit after next 6 Months (UMC-wise)', SN.d6.length, km(SN.d6M), crs(SN.d6V)));
             const tw = W, w1 = Math.round(tw * 0.55), w2 = Math.round(tw * 0.15);
             const head = `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(b => `<w:${b} w:val="single" w:sz="8" w:space="0" w:color="404040"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${w1 + w2}"/><w:gridCol w:w="${tw - w1 - w2}"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="680"/></w:trPr>${cell('Fabric Belt  MIS (Summary)', w1 + w2, { b: 1, sz: 36, fill: 'D9E1F2', jc: 'center' })}${cell('Date:  ' + ds(d0), tw - w1 - w2, { b: 1, sz: 32, fill: 'D9E1F2', jc: 'center' })}</w:tr></w:tbl>`;
             let body = head + table([{ h: '', w: 0.55, hf: 'FFFFFF' }, { h: 'Nos', w: 0.15 }, { h: 'Km', w: 0.15 }, { h: '₹ Cr', w: 0.15 }], rows, { sz: big, hsz: 26, rh: 450, hh: 480, bc: '404040', plainHead: 1 })
@@ -6096,7 +6100,7 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
             // ===== UMC wise details
             const L = S.slice().sort((a, b) => a.phys - b.phys || b.safety - a.safety);
             const q = v => v ? fm(v) : '0';
-            body += banner('UMC wise Details') + table([{ h: 'UMC', w: 1.15 }, { h: 'Specification', w: 2.9 }, { h: 'Installed Qty', w: 0.8 }, { h: 'Installed Length', w: 0.9 }, { h: 'Safety Stock (@20% or longest belt)', w: 1.25 }, { h: 'Physical Current Stock', w: 1.05 }, { h: 'VMI QTY', w: 0.65 }, { h: 'PR QTY', w: 0.65 }, { h: 'PO/DO QTY', w: 0.75 }, { h: 'Total Stock (Current+PR/PO/DO/VMI)', w: 1.35 }, { h: 'Belt req in next 3M', w: 0.85 }, { h: 'Belt req in next 6M', w: 0.85 }],
+            body += banner('UMC wise Details') + table([{ h: 'UMC', w: 1.15 }, { h: 'Specification', w: 2.9 }, { h: 'Installed Qty', w: 0.8 }, { h: 'Installed Length', w: 0.9 }, { h: 'Safety Stock (SAP)', w: 1.25 }, { h: 'Physical Current Stock', w: 1.05 }, { h: 'VMI QTY', w: 0.65 }, { h: 'PR QTY', w: 0.65 }, { h: 'PO/DO QTY', w: 0.75 }, { h: 'Total Stock (Current+PR/PO/DO/VMI)', w: 1.35 }, { h: 'Belt req in next 3M', w: 0.85 }, { h: 'Belt req in next 6M', w: 0.85 }],
                 L.map(x => [x.umc, { t: x.spec, jc: 'left' }, q(x.iq), q(x.il), q(x.safety), { t: q(x.phys), fill: x.phys < x.safety ? RED : '', b: x.phys < x.safety }, q(x.vmi), q(x.pr), q(x.po), { t: q(x.total), c: x.total < x.safety ? 'C00000' : '', b: x.total < x.safety }, x.n3 ? fm(x.n3) : '', x.n6 ? fm(x.n6) : '']), { zebra: 1, rh: 300 })
                 + para(run('Red = physical stock below safety stock. Belt requirement = full length of belts whose next CBM falls up to ' + ds(K.h.h3) + ' (3M) / ' + ds(K.h.h6) + ' (6M), including CBM already passed.', { i: 1, sz: 17 }), { before: 100 });
             // ===== PO pending
