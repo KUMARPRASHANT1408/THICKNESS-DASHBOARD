@@ -6397,6 +6397,8 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
     window.abpTab = function (t) { A.tab = t; render(); el('abpScreen').scrollTop = 0; };
     window.abpDept = function (d) { A.dept = A.dept === d ? '' : d; render(); };
     window.abpUnit = function (u) { A.unit = u; render(); };
+    window.abpPrType = function (t) { A.prT = t; render(); };
+    window.abpPrSearch = function (v) { A.prQ = v; const b = el('abpPrBody'); if (b) b.innerHTML = prRows(); };
     window.abpSearch = function (v) { A.q = v; const b = el('abpBpBody'); if (b) b.innerHTML = bpRows(); };
     const kpi = (v, l, sub, cls) => `<div class="sbc-kpi glass-panel">${sub ? `<small class="stk-sub">${sub}</small>` : ''}<b class="${cls || ''}">${v}</b><span>${l}</span></div>`;
     const panel = (title, inner, note) => `<div class="glass-panel sbc-panel"><h3>${title}</h3>${note ? `<div class="sbc-note" style="margin:-4px 0 8px">${note}</div>` : ''}${inner}</div>`;
@@ -6404,10 +6406,10 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
 
     function render() {
         if (!A.loaded) return;
-        const P = A.P, tabs = [['ov', 'Overview'], ['bp', 'Belt plan'], ['cs', 'Joints & consumables'], ['ct', 'Central RTG stock'], ['lc', 'Life check'], ['pa', 'Plan vs actual'], ['as', 'Assumptions']];
+        const P = A.P, tabs = [['ov', 'Overview'], ['bp', 'Belt plan'], ['pr', 'Planned replacements'], ['cs', 'Joints & consumables'], ['ct', 'Central RTG stock'], ['lc', 'Life check'], ['pa', 'Plan vs actual'], ['as', 'Assumptions']];
         el('abpTitle').innerHTML = `<i class="fas fa-clipboard-list" style="color:#a78bfa"></i> ABP RTG - ${P.FYN}${P.SET.includeSteelCord ? '' : ' (fabric)'}`;
         let h = `<div id="abpTabs" style="margin:0 0 12px">${tabs.map(([k, l]) => `<button class="sbc-chip ${A.tab === k ? 'on' : ''}" onclick="abpTab('${k}')">${l}</button>`).join('')}</div>`;
-        h += { ov: ovTab, bp: bpTab, cs: csTab, ct: ctTab, lc: lcTab, pa: paTab, as: asTab }[A.tab]();
+        h += { ov: ovTab, bp: bpTab, pr: prTab, cs: csTab, ct: ctTab, lc: lcTab, pa: paTab, as: asTab }[A.tab]();
         Object.values(A.charts).forEach(c => { try { c.destroy(); } catch (e) { } }); A.charts = {};
         el('abpBody').innerHTML = h; drawCharts();
     }
@@ -6429,6 +6431,28 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         h += panel('<i class="fas fa-table"></i> Month-wise', tbl(mh, P.mon.map((a, i) => mrow(MN[i] + '-' + String(2000 + P.fy - (i < 9 ? 1 : 0)).slice(2), a)).join(''), mrow('Total', P.tot, 'tot')),
             `April holds every belt already due before ${P.FYN} (overdue or pushed), so it looks high.`);
         h += panel('<i class="fas fa-table"></i> Department-wise', tbl(mh.replace('<th>Month</th>', '<th>Department</th>'), P.depts.map(d => mrow(`<span class="abp-link" onclick="abpDept('${esc(d)}');abpTab('bp')" title="See this department's belts">${esc(d)} <i class="fas fa-chevron-right"></i></span>`, P.dep[d])).join(''), mrow('Total', P.tot, 'tot')));
+        return h;
+    }
+    // every replacement of the FY'28 ABP, one row each (same list as the 'FY28 Planned Replacements' Excel)
+    const prEv = () => { const P = A.P, t = A.prT || 'Planned'; return P.ev.filter(e => t === 'All' || e.r.type === t); };
+    function prRows() {
+        const q = String(A.prQ || '').trim().toUpperCase(), MNx = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+        const L = prEv().filter(e => !q || (e.r.name + ' ' + e.r.dept + ' ' + e.r.umc + ' ' + e.r.sec + ' ' + MNx[e.mi]).toUpperCase().includes(q)).sort((a, b) => a.r.dept.localeCompare(b.r.dept) || a.d - b.d || a.r.name.localeCompare(b.r.name));
+        return L.map((e, i) => { const r = e.r; return `<tr><td>${i + 1}</td><td>${esc(r.dept)}</td><td><b>${esc(r.name)}</b><br><small class="stk-sub">${esc(r.sec)}</small></td><td class="${r.type === 'Unplanned' ? 'sbc-y' : ''}">${esc(r.type || '-')}</td><td>${esc(r.umc)}</td><td>${fm(r.L)}</td><td>${fm(r.rate)}</td><td><b>${dstr(e.d)}</b></td><td>${e.n} of ${r.times}</td><td>${r.jt}</td><td>${lk(r.L * r.rate)}</td><td style="text-align:left;white-space:normal;min-width:200px"><small>${esc(e.n > 1 ? 'Next change in the year (short-life belt)' : r.src)}</small></td></tr>`; }).join('') || '<tr><td colspan="12" style="text-align:center">No replacement</td></tr>';
+    }
+    function prTab() {
+        const P = A.P, E = prEv(), t = A.prT || 'Planned', MNx = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+        const ml = i => MNx[i] + '-' + String(2000 + P.fy - (i < 9 ? 1 : 0)).slice(2);
+        const D = {}; E.forEach(e => { const d = D[e.r.dept] || (D[e.r.dept] = { b: new Set(), n: 0, m: 0, c: 0, mo: Array(12).fill(0) }); d.b.add(e.r.c); d.n++; d.m += e.r.L; d.c += e.r.L * e.r.rate; d.mo[e.mi]++; });
+        const ds = Object.keys(D).sort((a, b) => D[b].c - D[a].c), T = { b: new Set(E.map(e => e.r.c)).size, n: E.length, m: E.reduce((s, e) => s + e.r.L, 0), c: E.reduce((s, e) => s + e.r.L * e.r.rate, 0), mo: MNx.map((x, i) => E.filter(e => e.mi === i).length) };
+        let h = `<div style="margin-bottom:10px">${['Planned', 'Unplanned', 'All'].map(x => `<button class="sbc-chip ${t === x ? 'on' : ''}" onclick="abpPrType('${x}')">${x}</button>`).join('')}</div>`;
+        h += `<div class="sbc-kpis">${kpi(fm(T.b), (t === 'All' ? '' : t + ' ') + 'belts', P.FYN + ' ABP')}${kpi(fm(T.n), 'Replacements', 'short-life belts change more than once')}${kpi(fm(T.m) + ' m', 'Metres')}${kpi('Rs ' + cr(T.c) + ' Cr', 'Belt cost', 'metres x UMC rate')}</div>`;
+        h += panel('<i class="fas fa-table"></i> Department wise - replacements per month', tbl(`<thead><tr><th>Department</th><th>Belts</th><th>Replacements</th><th>Metres</th><th>Cost (Rs Cr)</th>${MNx.map((x, i) => `<th>${ml(i)}</th>`).join('')}</tr></thead>`,
+            ds.map(d => { const x = D[d]; return `<tr><td><b>${esc(d)}</b></td><td>${x.b.size}</td><td>${x.n}</td><td>${fm(x.m)}</td><td>${cr(x.c)}</td>${x.mo.map(v => `<td>${v || '-'}</td>`).join('')}</tr>`; }).join(''),
+            `<tr class="tot"><td>Total</td><td>${T.b}</td><td>${T.n}</td><td>${fm(T.m)}</td><td>${cr(T.c)}</td>${T.mo.map(v => `<td>${v || '-'}</td>`).join('')}</tr>`),
+            'Month columns = number of replacements in that month. April holds every belt already due before ' + P.FYN + '.');
+        h += panel('<i class="fas fa-list"></i> ' + (t === 'All' ? 'All' : t) + ' replacements', `<input class="sbc-input" style="width:100%;max-width:360px;margin-bottom:8px" placeholder="Search conveyor / department / UMC / month..." value="${esc(A.prQ || '')}" oninput="abpPrSearch(this.value)">` +
+            `<div class="sbc-tablewrap"><table class="sbc-table"><thead><tr><th>Sl. No</th><th>Dept</th><th>Conveyor</th><th>Planned / Unplanned</th><th>UMC</th><th>Length (m)</th><th>Rate (Rs/m)</th><th>Replacement date</th><th>Change</th><th>Joint</th><th>Cost (Rs L)</th><th>Basis</th></tr></thead><tbody id="abpPrBody">${prRows()}</tbody></table></div>`);
         return h;
     }
     function bpRows() {
