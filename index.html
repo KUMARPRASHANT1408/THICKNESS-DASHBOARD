@@ -6406,10 +6406,10 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
 
     function render() {
         if (!A.loaded) return;
-        const P = A.P, tabs = [['ov', 'Overview'], ['bp', 'Belt plan'], ['pr', 'Planned replacements'], ['cs', 'Joints & consumables'], ['ct', 'Central RTG stock'], ['lc', 'Life check'], ['pa', 'Plan vs actual'], ['as', 'Assumptions']];
+        const P = A.P, tabs = [['ov', 'Overview'], ['bp', 'Belt plan'], ['pr', 'Planned replacements'], ['la', 'Life achieved'], ['cs', 'Joints & consumables'], ['ct', 'Central RTG stock'], ['lc', 'Life check'], ['pa', 'Plan vs actual'], ['as', 'Assumptions']];
         el('abpTitle').innerHTML = `<i class="fas fa-clipboard-list" style="color:#a78bfa"></i> ABP RTG - ${P.FYN}${P.SET.includeSteelCord ? '' : ' (fabric)'}`;
         let h = `<div id="abpTabs" style="margin:0 0 12px">${tabs.map(([k, l]) => `<button class="sbc-chip ${A.tab === k ? 'on' : ''}" onclick="abpTab('${k}')">${l}</button>`).join('')}</div>`;
-        h += { ov: ovTab, bp: bpTab, pr: prTab, cs: csTab, ct: ctTab, lc: lcTab, pa: paTab, as: asTab }[A.tab]();
+        h += { ov: ovTab, bp: bpTab, pr: prTab, la: laTab, cs: csTab, ct: ctTab, lc: lcTab, pa: paTab, as: asTab }[A.tab]();
         Object.values(A.charts).forEach(c => { try { c.destroy(); } catch (e) { } }); A.charts = {};
         el('abpBody').innerHTML = h; drawCharts();
     }
@@ -6439,6 +6439,36 @@ LIVE DATA SAMPLE: ${JSON.stringify(contextData)}`;
         const q = String(A.prQ || '').trim().toUpperCase(), MNx = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
         const L = prEv().filter(e => !q || (e.r.name + ' ' + e.r.dept + ' ' + e.r.umc + ' ' + e.r.sec + ' ' + MNx[e.mi]).toUpperCase().includes(q)).sort((a, b) => a.r.dept.localeCompare(b.r.dept) || a.d - b.d || a.r.name.localeCompare(b.r.name));
         return L.map((e, i) => { const r = e.r; return `<tr><td>${i + 1}</td><td>${esc(r.dept)}</td><td><b>${esc(r.name)}</b><br><small class="stk-sub">${esc(r.sec)}</small></td><td class="${r.type === 'Unplanned' ? 'sbc-y' : ''}">${esc(r.type || '-')}</td><td>${esc(r.umc)}</td><td>${fm(r.L)}</td><td>${fm(r.rate)}</td><td><b>${dstr(e.d)}</b></td><td>${e.n} of ${r.times}</td><td>${r.jt}</td><td>${lk(r.L * r.rate)}</td><td style="text-align:left;white-space:normal;min-width:200px"><small>${esc(e.n > 1 ? 'Next change in the year (short-life belt)' : r.src)}</small></td></tr>`; }).join('') || '<tr><td colspan="12" style="text-align:center">No replacement</td></tr>';
+    }
+    // Life achieved: life at replacement = replacement date - previous replacement (2nd / 3rd change: previous FY'28 change);
+    // target = Predicted Life (Matrix) of the thickness sheet; both carried in abp_plan.csv so this tab matches the 'FY28 ABP Belt Life Achieved' Excel
+    window.abpLaType = function (t) { A.laT = t; render(); };
+    window.abpLaSt = function (t) { A.laS = A.laS === t ? '' : t; render(); };
+    function laEv() {
+        const P = A.P, PLm = {}; (A.raw.plan || []).forEach(r => { PLm[key(r.Conveyor)] = r; });
+        return P.ev.slice().sort((a, b) => a.r.c.localeCompare(b.r.c) || a.d - b.d).map((e, i, arr) => {
+            const p = PLm[e.r.c] || {}, prev = e.n > 1 ? arr[i - 1].d : pd(p.LastReplacement), tgt = num(p.TargetLifeMonths) || null;
+            const life = prev ? Math.round((e.d - prev) / 864e5 / 30.44 * 10) / 10 : null;
+            const st = p.LifeAchievedOverride ? p.LifeAchievedOverride : (life === null || !tgt) ? 'No data' : life >= tgt ? 'Yes' : 'No';
+            return { e, prev, life, tgt, st };
+        });
+    }
+    function laTab() {
+        const P = A.P, t = A.laT || 'All', S = A.laS || '', all = laEv().filter(x => t === 'All' || x.e.r.type === t);
+        const D = {}; all.forEach(x => { const d = D[x.e.r.dept] || (D[x.e.r.dept] = { b: new Set(), n: 0, y: 0, no: 0, nd: 0, py: 0, pn: 0, uy: 0, un: 0, c: 0 }); d.b.add(x.e.r.c); d.n++;
+            if (x.st === 'Yes') { d.y++; x.e.r.type === 'Unplanned' ? d.uy++ : d.py++; } else if (x.st === 'No') { d.no++; x.e.r.type === 'Unplanned' ? d.un++ : d.pn++; d.c += x.e.r.L * x.e.r.rate; } else d.nd++; });
+        const ds = Object.keys(D).sort((a, b) => D[b].no - D[a].no || D[b].n - D[a].n), T = ds.reduce((o, d) => { ['n', 'y', 'no', 'nd', 'py', 'pn', 'uy', 'un', 'c'].forEach(k => o[k] += D[d][k]); o.b += D[d].b.size; return o; }, { b: 0, n: 0, y: 0, no: 0, nd: 0, py: 0, pn: 0, uy: 0, un: 0, c: 0 });
+        const pc = (y, n) => y + n ? Math.round(y / (y + n) * 100) + '%' : '-';
+        let h = `<div style="margin-bottom:10px">${['All', 'Planned', 'Unplanned'].map(x => `<button class="sbc-chip ${t === x ? 'on' : ''}" onclick="abpLaType('${x}')">${x}</button>`).join('')}</div>`;
+        h += `<div class="sbc-kpis">${kpi(fm(T.n), 'Replacements', T.b + ' belts')}<div onclick="abpLaSt('Yes')" style="cursor:pointer">${kpi(fm(T.y) + ' (' + pc(T.y, T.no) + ')', 'Life achieved', 'tap to list', 'sbc-g')}</div><div onclick="abpLaSt('No')" style="cursor:pointer">${kpi(fm(T.no), 'Life not achieved', 'Rs ' + cr(T.c) + ' Cr &middot; tap to list', 'sbc-r')}</div>${T.nd ? kpi(fm(T.nd), 'No data') : ''}</div>`;
+        h += panel('<i class="fas fa-table"></i> Department wise - life achieved vs not achieved (per replacement)', tbl('<thead><tr><th>Department</th><th>Belts</th><th>Replacements</th><th>Life achieved</th><th>Life not achieved</th><th>No data</th><th>% achieved</th><th>Planned - achieved</th><th>Planned - not achieved</th><th>Unplanned - achieved</th><th>Unplanned - not achieved</th><th>Cost of not achieved (Rs Cr)</th></tr></thead>',
+            ds.map(d => { const x = D[d]; return `<tr><td><b>${esc(d)}</b></td><td>${x.b.size}</td><td>${x.n}</td><td class="sbc-g">${x.y}</td><td class="${x.no ? 'sbc-r' : ''}"><b>${x.no}</b></td><td>${x.nd || '-'}</td><td>${pc(x.y, x.no)}</td><td>${x.py}</td><td>${x.pn || '-'}</td><td>${x.uy}</td><td>${x.un || '-'}</td><td>${x.c ? cr(x.c) : '-'}</td></tr>`; }).join(''),
+            `<tr class="tot"><td>Total</td><td>${T.b}</td><td>${T.n}</td><td>${T.y}</td><td>${T.no}</td><td>${T.nd || '-'}</td><td>${pc(T.y, T.no)}</td><td>${T.py}</td><td>${T.pn}</td><td>${T.uy}</td><td>${T.un}</td><td>${cr(T.c)}</td></tr>`),
+            'Life achieved = life at replacement &ge; target life (Predicted Life - Matrix, thickness sheet). Life at replacement = FY\'28 replacement date - previous replacement; for the 2nd / 3rd change in the year, the previous FY\'28 change.');
+        const L = all.filter(x => !S || x.st === S).sort((a, b) => (a.st === 'No' ? 0 : 1) - (b.st === 'No' ? 0 : 1) || a.e.r.dept.localeCompare(b.e.r.dept) || a.e.r.name.localeCompare(b.e.r.name) || a.e.n - b.e.n);
+        h += panel('<i class="fas fa-list"></i> Conveyor wise' + (S ? ' - life ' + (S === 'Yes' ? 'achieved' : 'not achieved') + ` <button class="sbc-chip" onclick="abpLaSt('${S}')">Show all</button>` : ''), tbl('<thead><tr><th>Dept</th><th>Conveyor</th><th>Planned / Unplanned</th><th>UMC</th><th>Length (m)</th><th>Change</th><th>Previous replacement</th><th>FY\'28 replacement</th><th>Life at replacement (months)</th><th>Target life (months)</th><th>Life achieved?</th><th>Cost (Rs L)</th></tr></thead>',
+            L.map(x => { const r = x.e.r; return `<tr><td>${esc(r.dept)}</td><td><b>${esc(r.name)}</b></td><td class="${r.type === 'Unplanned' ? 'sbc-y' : ''}">${esc(r.type)}</td><td>${esc(r.umc)}</td><td>${fm(r.L)}</td><td>${x.e.n} of ${r.times}</td><td>${x.prev ? dstr(x.prev) : '-'}</td><td>${dstr(x.e.d)}</td><td>${x.life === null ? '-' : x.life.toFixed(1)}</td><td>${x.tgt || '-'}</td><td class="${x.st === 'No' ? 'sbc-r' : x.st === 'Yes' ? 'sbc-g' : ''}"><b>${x.st}</b></td><td>${lk(r.L * r.rate)}</td></tr>`; }).join('') || '<tr><td colspan="12" style="text-align:center">No replacement</td></tr>'));
+        return h;
     }
     function prTab() {
         const P = A.P, E = prEv(), t = A.prT || 'Planned', MNx = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
