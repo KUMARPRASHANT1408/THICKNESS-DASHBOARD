@@ -1050,6 +1050,7 @@ fy,dept,conv,mi,month,metres,source
 27,CO#1,J7,6,October,25,daily report log
 27,SP#2&3,J70C1,5,September,30,daily report log
 27,SP#2&3,J70C2,1,May,530,daily report log
+27,RMBB,J78C1,8,December,250,daily report log
 27,RMBB,J80C1,4,August,15,daily report log
 27,RMBB,J83C1,0,April,14,daily report log
 27,RMBB,J84C1,0,April,18,daily report log
