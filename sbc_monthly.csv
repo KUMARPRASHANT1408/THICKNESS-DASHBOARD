@@ -985,7 +985,6 @@ fy,dept,conv,mi,month,metres,source
 27,BF#2,INCLINEDBELT,4,August,20,daily report log
 27,RMBB,IORSC1,0,April,59,pivot copy 27-Oct-2026
 27,RMBB,IORSC1,5,September,59,daily report log
-27,RMPP,J11AC1,8,December,35,daily report log
 27,RMPP,J11BC2,0,April,35,daily report log
 27,RMPP,J11C1,7,November,211,daily report log
 27,RMPP,J12C4,2,June,17,daily report log
@@ -1167,7 +1166,6 @@ fy,dept,conv,mi,month,metres,source
 27,BF#2,SCB3,8,December,36,daily report log
 27,RMHS,SCR1,2,June,90,daily report log
 27,RMHS,SCR1,6,October,90,daily report log
-27,RMHS,SCR2,3,July,90,daily report log
 27,RMHS,SCR2,8,December,90,daily report log
 27,RMHS,SCR3,4,August,90,daily report log
 27,RMHS,SCR4,1,May,90,daily report log
