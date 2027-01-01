@@ -517,6 +517,7 @@ fy,dept,conv,mi,month,metres,source
 26,SP#1,H2,7,November,22,pivot copy 27-Oct-2026
 26,SP#1,H2,10,February,22,pivot copy 27-Oct-2026
 26,BRIQUETTING,HAC1120,6,October,23,daily report log
+26,BRIQUETTING,HAC1120,11,March,73,daily report log
 26,BRIQUETTING,HAC3100,8,December,57,daily report log
 26,SP#1,HV2,0,April,15,pivot copy 27-Oct-2026
 26,SP#1,HV2,4,August,26,pivot copy 27-Oct-2026
@@ -997,6 +998,7 @@ fy,dept,conv,mi,month,metres,source
 27,RMPP,J15AC2,2,June,25,daily report log
 27,RMPP,J15C1,7,November,20,daily report log
 27,RMPP,J15C2,6,October,232,daily report log
+27,RMPP,J16AC1,8,December,400,daily report log
 27,RMHS,J21C3,6,October,12,daily report log
 27,RMHS,J23RC1,1,May,17,pivot copy 27-Oct-2026
 27,RMHS,J23RC1,5,September,17,daily report log
